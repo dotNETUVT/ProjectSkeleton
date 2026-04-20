@@ -9,7 +9,7 @@ public static class Program
     {
         var sdl = new Sdl(new SdlContext());
 
-        UInt64 framesRenderedCounter = 0;
+        ulong framesRenderedCounter = 0;
         var timer = new Stopwatch();
 
         ReadOnlySpan<byte> keyboardState;
