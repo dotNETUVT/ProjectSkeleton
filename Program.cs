@@ -40,7 +40,7 @@ public static class Program
         {
             window = (IntPtr)sdl.CreateWindow(
                 "The Adventure", Sdl.WindowposUndefined, Sdl.WindowposUndefined, window_width, window_height,
-                (uint)WindowFlags.Resizable | (uint)WindowFlags.AllowHighdpi
+                (uint)WindowFlags.AllowHighdpi
             );
 
             if (window == IntPtr.Zero)
@@ -80,11 +80,17 @@ public static class Program
         bool quit = false;
         
         int rectangleCounter = 0;
-        bool reverse = false;
 
-        List<Silk.NET.Maths.Rectangle<int>> lst = new List<Silk.NET.Maths.Rectangle<int>>();
+        List<Silk.NET.Maths.Rectangle<int>> projectilesLst = new List<Silk.NET.Maths.Rectangle<int>>();
+        
+        Silk.NET.Maths.Rectangle<int> rect = new Rectangle<int>(0,500,200,50);
+        Vector2D<int> translateRectPositive = new Vector2D<int>(5,0);
+        Vector2D<int> translateRectNegative = new Vector2D<int>(-5,0);
+
+        bool reverse = false;
         int enterPressedCounter = 0;
-        int pastEnterPressedCounter = 0;
+        bool pastEnterReleased = false;
+        bool pastQuitKeyReleased = false;
         
         
         while (!quit)
@@ -280,150 +286,89 @@ public static class Program
                 sdl.RenderDrawRect(r,&birdSquare6);
                 
                 
-                if ((keyboardState[(byte)KeyCode.Return] > 0 && pastEnterPressedCounter == 1) && lst.Count < 2)
+                if (keyboardState[(byte)KeyCode.Return] > 0 && pastEnterReleased)
                 {
                     enterPressedCounter++;
-                    if (lst.Count == 0 && enterPressedCounter == 1)
-                    {
-                        Silk.NET.Maths.Rectangle<int> newProjectil =
-                            new Silk.NET.Maths.Rectangle<int>(2 * rectangleCounter, 500, 25, 25);
-                        lst.Add(newProjectil);
-                    }
-
-                    if (lst.Count == 1 && enterPressedCounter == 2)
-                    {
-                        Silk.NET.Maths.Rectangle<int> newProjectil =
-                            new Silk.NET.Maths.Rectangle<int>(2 * rectangleCounter, 500, 25, 25);
-                        lst.Add(newProjectil);
-                    }
+                    
+                    Silk.NET.Maths.Rectangle<int> newProjectil =
+                        new Silk.NET.Maths.Rectangle<int>(rect.Origin.X + 100, 500, 25, 25);
+                    projectilesLst.Add(newProjectil);
                 }
-                
-                
-                //Console.WriteLine(lst.Count);
-                if (enterPressedCounter == 1)
+
+                for (int i = 0; i < enterPressedCounter; i++)
                 {
                     Console.WriteLine(enterPressedCounter);
-                    Vector2D<int> translateV = new Vector2D<int>(0, -1);
+                    Vector2D<int> translateV = new Vector2D<int>(0, -5);
 
-                    if (lst[0].Origin.Y != 0)
+                    if (projectilesLst[i].Origin.Y != -25) // -25 in order to not see the square
                     {
-                        lst[0] = lst[0].GetTranslated(translateV);
+                        projectilesLst[i] = projectilesLst[i].GetTranslated(translateV);
                     }
 
-                    Silk.NET.Maths.Rectangle<int> rect1 =  lst[0];
+                    Silk.NET.Maths.Rectangle<int> rect1 =  projectilesLst[i];
                     
                     sdl.RenderFillRect(r,&rect1);
                     sdl.RenderDrawRect(r,&rect1);
-                    
                 }
-                if (enterPressedCounter == 2)
-                {
-                    Console.WriteLine(enterPressedCounter);
-                    Vector2D<int> translateV = new Vector2D<int>(0, -1);
-
-                    if (lst[0].Origin.Y != 0 || lst[1].Origin.Y != 0)
-                    {
-                        lst[0] = lst[0].GetTranslated(translateV);
-                        lst[1] = lst[1].GetTranslated(translateV);
-                    }
-
-                    Silk.NET.Maths.Rectangle<int> rect1 =  lst[0];
-                    Silk.NET.Maths.Rectangle<int> rect2 =  lst[1];
-                    
-                    sdl.RenderFillRect(r,&rect1);
-                    sdl.RenderDrawRect(r,&rect1);
-                    sdl.RenderFillRect(r,&rect2);
-                    sdl.RenderDrawRect(r,&rect2);
-                    
-                }
-                /*if (newX != oldX)
-                {
-                    sdl.RenderDrawRect(r,&smallSquare1);
-                    oldX = newX;
-                }
-                else
-                { // while ptr fiecare proiectil creat anterior 
-                    if (smallSquareCounter == 250)
-                    {
-                        smallSquareCounter = 0;
-                    }
-                    if (smallSquareCounter < 250)
-                    {
-                        // sterge patratul vechi
-                        sdl.SetRenderDrawColor(r, 255, 255, 255, 0);
-                        sdl.RenderDrawRect(r,&smallSquare1); 
-                        // deseneaza dreptunghiul pe pozitia urmatoare
-                        sdl.SetRenderDrawColor(r, 0, 0, 0, 0);
-                        Silk.NET.Maths.Rectangle<int> smallSquareNew1 = new Rectangle<int>(0 + 2 * projectiles[projectilesCounter,0],500-4*smallSquareCounter,25,25);
-                        sdl.RenderFillRect(r,&smallSquareNew1);
-                        sdl.RenderDrawRect(r,&smallSquareNew1);
-                        smallSquareCounter++;
-                    }
-                }*/
                 
-                
-                //Vector2D<float> translateV = new Vector2D<float>(0.0, 20.0);
-                //projectil1 = projectil1.GetTranslated(translateV);
-                
+                //Example to not forget
                 //Vector2D<float> scaleV = new Vector2D<float>(2.0);
                 //projectil1 = projectil1.GetScaled(scaleV,projectil1.Center);
                 
                 //Vector2D<float> scaleV1 = new Vector2D<float>(2,2);
                 //projectil1 = projectil1.GetScaled(scaleV1,projectil1.Origin);
                 
-                //Vector2D<float> newSize = new Vector2D<float>(600, 600);
-                //projectil1 = new Rectangle<float>(projectil1.Origin, newSize);
                 
                 
-                //sdl.RenderFillRect(r,&projectil1);
-                //sdl.RenderDrawRect(r,&projectil1);
-                
-
-                
-                Silk.NET.Maths.Rectangle<int> rect = new Rectangle<int>(0,500,200,50);
-                sdl.RenderDrawRect(r,&rect);
-                if (rectangleCounter == 700)
+                if (rect.Origin.X == 1400)
                 {
                     reverse = true;
                 }
-
-                if (rectangleCounter == 0)
+                
+                if (rect.Origin.X == 0)
                 {
                     reverse = false;
                 }
-                if(!reverse && rectangleCounter < 700)
+                
+                if (rect.Origin.X != 1400 && !reverse)
                 {
-                    // sterge dreptunghiul vechi
-                    sdl.SetRenderDrawColor(r, 255, 255, 255, 0);
-                    sdl.RenderDrawRect(r,&rect);
-                    // deseneaza dreptunghiul pe pozitia urmatoare
-                    sdl.SetRenderDrawColor(r, 0, 0, 0, 0);
-                    Silk.NET.Maths.Rectangle<int> rect1 = new Rectangle<int>(0+2 *rectangleCounter,500,200,50);
-                    sdl.RenderFillRect(r,&rect1);
-                    sdl.RenderDrawRect(r,&rect1);
-                    rectangleCounter++;
-                }else if(reverse && rectangleCounter > 0){
-                    // sterge dreptunghiul vechi
-                    sdl.SetRenderDrawColor(r, 255, 255, 255, 0);
-                    sdl.RenderDrawRect(r,&rect);
-                    // deseneaza dreptunghiul pe pozitia urmatoare
-                    sdl.SetRenderDrawColor(r, 0, 0, 0, 0);
-                    Silk.NET.Maths.Rectangle<int> rect1 = new Rectangle<int>(0+2*rectangleCounter,500,200,50);
-                    sdl.RenderFillRect(r,&rect1);
-                    sdl.RenderDrawRect(r,&rect1);
-                    rectangleCounter--;
+                    rect = rect.GetTranslated(translateRectPositive);
                 }
+
+                if (rect.Origin.X != 0 && reverse)
+                {
+                    rect = rect.GetTranslated(translateRectNegative);
+                }
+                
+                sdl.RenderFillRect(r,&rect);
+                sdl.RenderDrawRect(r,&rect);
                 
                 sdl.RenderPresent(r);
             }
 
-            if ((keyboardState[(byte)KeyCode.Return] == 0))
+            if (keyboardState[(byte)KeyCode.Return] == 0)
             {
-                pastEnterPressedCounter = 1;
+                pastEnterReleased = true;
             }
             else
             {
-                pastEnterPressedCounter = 0;
+                pastEnterReleased = false;
+            }
+
+            
+            if ((keyboardState[(byte)KeyCode.Q] > 0) && pastQuitKeyReleased)
+            {
+                Console.WriteLine("Game was stopped.");
+                quit = true;
+            }
+            
+            if (keyboardState[(byte)KeyCode.Q] == 0)
+            {
+                pastQuitKeyReleased = true;
+            }
+            else
+            {
+                pastQuitKeyReleased = false;
             }
             ++framesRenderedCounter;
         }
