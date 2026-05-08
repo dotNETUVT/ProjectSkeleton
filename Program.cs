@@ -1,8 +1,5 @@
-﻿using System.Diagnostics;
-using System.Drawing;
-using Silk.NET.Maths;
+﻿using Silk.NET.Maths;
 using Silk.NET.SDL;
-using Rectangle = Silk.NET.Maths.Rectangle;
 
 
 namespace TheAdventure;
@@ -14,15 +11,12 @@ public static class Program
         var sdl = new Sdl(new SdlContext());
 
         UInt64 framesRenderedCounter = 0;
-        var timer = new Stopwatch();
 
         ReadOnlySpan<byte> keyboardState;
         unsafe
         {
             keyboardState = new(sdl.GetKeyboardState(null), (int)KeyCode.Count);
         }
-
-        Span<byte> mouseButtonStates = stackalloc byte[(int)MouseButton.Count];
 
         var ev = new Event();
 
@@ -39,9 +33,10 @@ public static class Program
         unsafe
         {
             window = (IntPtr)sdl.CreateWindow(
-                "The Adventure", Sdl.WindowposUndefined, Sdl.WindowposUndefined, window_width, window_height,
+                "Birds Hunt", Sdl.WindowposUndefined, Sdl.WindowposUndefined, window_width, window_height,
                 (uint)WindowFlags.AllowHighdpi
             );
+            
 
             if (window == IntPtr.Zero)
             {
@@ -72,26 +67,42 @@ public static class Program
 
             throw new Exception("Failed to create renderer.");
         }
-
-        var startX = 100;
-        var startY = 100;
-        var endX = 200;
-        var endY = 200;
+        
         bool quit = false;
-        
-        int rectangleCounter = 0;
+        bool pastQuitKeyReleased = false;
 
+        /*Projectiles functionality variables*/
         List<Silk.NET.Maths.Rectangle<int>> projectilesLst = new List<Silk.NET.Maths.Rectangle<int>>();
+        Vector2D<int> translateProjectil = new Vector2D<int>(0, -5);
+        int enterPressedCounter = 0;
+        bool pastEnterReleased = false;
         
+        /*Rectangle functionality variables*/
         Silk.NET.Maths.Rectangle<int> rect = new Rectangle<int>(0,500,200,50);
         Vector2D<int> translateRectPositive = new Vector2D<int>(5,0);
         Vector2D<int> translateRectNegative = new Vector2D<int>(-5,0);
-
         bool reverse = false;
-        int enterPressedCounter = 0;
-        bool pastEnterReleased = false;
-        bool pastQuitKeyReleased = false;
         
+        Random rnd = new Random();
+        List<Silk.NET.Maths.Rectangle<int>> birdsLstRectangles = new List<Silk.NET.Maths.Rectangle<int>>();
+        List<Silk.NET.Maths.Rectangle<int>> birdsLstSquares = new List<Silk.NET.Maths.Rectangle<int>>();
+        Silk.NET.Maths.Rectangle<int> newBirdRect;
+        Silk.NET.Maths.Rectangle<int> newBirdSquare;
+        int birdsCounter = 7;
+        int min = 1;
+        int max = 200;
+        
+        /*Create random positions for the birds (without collisions)*/
+        for (int i = 1; i <= birdsCounter; i++)
+        {
+            int Xposition = rnd.Next(min,i*max);
+            min = i * max + 20;
+            int Yposition = rnd.Next(20,400);
+            newBirdRect = new Rectangle<int>(Xposition,Yposition,80,10);
+            newBirdSquare = new Rectangle<int>(Xposition + 35,Yposition + 10,10,10);
+            birdsLstRectangles.Add(newBirdRect);
+            birdsLstSquares.Add(newBirdSquare);
+        }
         
         while (!quit)
         {
@@ -164,55 +175,6 @@ public static class Program
                         break;
                     }
 
-                    case (uint)EventType.Fingermotion:
-                    {
-                        break;
-                    }
-
-                    case (uint)EventType.Mousemotion:
-                    {
-                        if (keyboardState[(byte)KeyCode.LShift] > 0)
-                        {
-                            endX = ev.Motion.X;
-                            endY = ev.Motion.Y;
-                        }
-                        else
-                        {
-                            startX = ev.Motion.X;
-                            startY = ev.Motion.Y;
-                        }
-
-                        break;
-                    }
-
-                    case (uint)EventType.Fingerdown:
-                    {
-                        mouseButtonStates[(byte)MouseButton.Primary] = 1;
-                        break;
-                    }
-                    case (uint)EventType.Mousebuttondown:
-                    {
-                        mouseButtonStates[ev.Button.Button] = 1;
-                        break;
-                    }
-
-                    case (uint)EventType.Fingerup:
-                    {
-                        mouseButtonStates[(byte)MouseButton.Primary] = 0;
-                        break;
-                    }
-
-                    case (uint)EventType.Mousebuttonup:
-                    {
-                        mouseButtonStates[ev.Button.Button] = 0;
-                        break;
-                    }
-
-                    case (uint)EventType.Mousewheel:
-                    {
-                        break;
-                    }
-
                     case (uint)EventType.Keyup:
                     {
                         break;
@@ -225,67 +187,32 @@ public static class Program
                     }
                 }
             }
-
-            var elapsed = timer.Elapsed;
-            timer.Restart();
-
-            // game.render(renderer, RenderEvent{ elapsed, framesRenderedCounter++ });
+            
             unsafe
             {
                 var r = (Renderer *)renderer;
 
                 sdl.SetRenderDrawColor(r, 255, 255, 255, 255);
                 sdl.RenderClear(r);
-
-                //sdl.SetRenderDrawColor(r, 255, 0, 0, 255);
-                //sdl.RenderDrawLine(r, startX, startY, endX, endY);
                 
                 sdl.SetRenderDrawColor(r, 0, 0, 0, 0);
                 
                 //birds
-                Silk.NET.Maths.Rectangle<int> birdRect1 = new Rectangle<int>(100,250,80,10);
-                Silk.NET.Maths.Rectangle<int> birdSquare1 = new Rectangle<int>(135,260,10,10);
-                sdl.RenderFillRect(r,&birdRect1);
-                sdl.RenderDrawRect(r,&birdRect1);
-                sdl.RenderFillRect(r,&birdSquare1);
-                sdl.RenderDrawRect(r,&birdSquare1);
+                for (int i = 0; i < birdsCounter; i++)
+                {
+                    Silk.NET.Maths.Rectangle<int> birdRect =  birdsLstRectangles[i];
+                    Silk.NET.Maths.Rectangle<int> birdSquare =  birdsLstSquares[i];
+                    sdl.RenderFillRect(r,&birdRect);
+                    sdl.RenderDrawRect(r,&birdSquare);
+                    sdl.RenderFillRect(r,&birdSquare);
+                    sdl.RenderDrawRect(r,&birdSquare);
+                }
                 
-                Silk.NET.Maths.Rectangle<int> birdRect2 = new Rectangle<int>(375,300,80,10);
-                Silk.NET.Maths.Rectangle<int> birdSquare2 = new Rectangle<int>(410,310,10,10);
-                sdl.RenderFillRect(r,&birdRect2);
-                sdl.RenderDrawRect(r,&birdRect2);
-                sdl.RenderFillRect(r,&birdSquare2);
-                sdl.RenderDrawRect(r,&birdSquare2);
+                /*When Enter is pressed, it will create a new projectil from the current position of the rectangle*/
                 
-                Silk.NET.Maths.Rectangle<int> birdRect3 = new Rectangle<int>(675,100,80,10);
-                Silk.NET.Maths.Rectangle<int> birdSquare3 = new Rectangle<int>(710,110,10,10);
-                sdl.RenderFillRect(r,&birdRect3);
-                sdl.RenderDrawRect(r,&birdRect3);
-                sdl.RenderFillRect(r,&birdSquare3);
-                sdl.RenderDrawRect(r,&birdSquare3);
-                
-                Silk.NET.Maths.Rectangle<int> birdRect4 = new Rectangle<int>(775,180,80,10);
-                Silk.NET.Maths.Rectangle<int> birdSquare4 = new Rectangle<int>(810,190,10,10);
-                sdl.RenderFillRect(r,&birdRect4);
-                sdl.RenderDrawRect(r,&birdRect4);
-                sdl.RenderFillRect(r,&birdSquare4);
-                sdl.RenderDrawRect(r,&birdSquare4);
-                
-                Silk.NET.Maths.Rectangle<int> birdRect5 = new Rectangle<int>(775,180,80,10);
-                Silk.NET.Maths.Rectangle<int> birdSquare5 = new Rectangle<int>(810,190,10,10);
-                sdl.RenderFillRect(r,&birdRect5);
-                sdl.RenderDrawRect(r,&birdRect5);
-                sdl.RenderFillRect(r,&birdSquare5);
-                sdl.RenderDrawRect(r,&birdSquare5);
-                
-                Silk.NET.Maths.Rectangle<int> birdRect6 = new Rectangle<int>(1075,200,80,10);
-                Silk.NET.Maths.Rectangle<int> birdSquare6 = new Rectangle<int>(1110,210,10,10);
-                sdl.RenderFillRect(r,&birdRect6);
-                sdl.RenderDrawRect(r,&birdRect6);
-                sdl.RenderFillRect(r,&birdSquare6);
-                sdl.RenderDrawRect(r,&birdSquare6);
-                
-                
+                /*Remark: To detect the pressing of Enter, because we are dealing with frames,
+                 it will enter the condition only when Enter is pressed in the current frame, 
+                 and it is not pressed in the previous frame*/
                 if (keyboardState[(byte)KeyCode.Return] > 0 && pastEnterReleased)
                 {
                     enterPressedCounter++;
@@ -295,31 +222,33 @@ public static class Program
                     projectilesLst.Add(newProjectil);
                 }
 
+                /*As long as it has not reached the -25 point on Y axis, the rectangle will keep be translated to that position*/
                 for (int i = 0; i < enterPressedCounter; i++)
                 {
-                    Console.WriteLine(enterPressedCounter);
-                    Vector2D<int> translateV = new Vector2D<int>(0, -5);
-
+                    Silk.NET.Maths.Rectangle<int> rect1;
                     if (projectilesLst[i].Origin.Y != -25) // -25 in order to not see the square
                     {
-                        projectilesLst[i] = projectilesLst[i].GetTranslated(translateV);
+                        for (int j = 0; j < birdsCounter; j++)
+                        {
+                            if (birdsLstRectangles[j].Contains(projectilesLst[i]) ||
+                                birdsLstSquares[j].Contains(projectilesLst[i]))
+                            {
+                                sdl.SetRenderDrawColor(r, 255, 255, 255, 255);
+                                sdl.RenderFillRect(r,&rect1);
+                                sdl.RenderDrawRect(r,&rect1);
+                            }
+                        }
+                        projectilesLst[i] = projectilesLst[i].GetTranslated(translateProjectil);
                     }
 
-                    Silk.NET.Maths.Rectangle<int> rect1 =  projectilesLst[i];
+                    rect1 =  projectilesLst[i];
                     
                     sdl.RenderFillRect(r,&rect1);
                     sdl.RenderDrawRect(r,&rect1);
                 }
                 
-                //Example to not forget
-                //Vector2D<float> scaleV = new Vector2D<float>(2.0);
-                //projectil1 = projectil1.GetScaled(scaleV,projectil1.Center);
-                
-                //Vector2D<float> scaleV1 = new Vector2D<float>(2,2);
-                //projectil1 = projectil1.GetScaled(scaleV1,projectil1.Origin);
-                
-                
-                
+                /*Remark: Window width and height are 800, but because of the High-DPI Display Effect,
+                 the OS doubled the size, to 1600 physical pixels, to see it better*/
                 if (rect.Origin.X == 1400)
                 {
                     reverse = true;
@@ -330,6 +259,7 @@ public static class Program
                     reverse = false;
                 }
                 
+                /*The rectangle moves in between the edges of the screen.*/
                 if (rect.Origin.X != 1400 && !reverse)
                 {
                     rect = rect.GetTranslated(translateRectPositive);
