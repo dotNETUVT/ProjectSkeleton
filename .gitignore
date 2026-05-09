@@ -1,0 +1,21 @@
+# .NET build output
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# NuGet
+*.nupkg
+.nuget/
+
+# MonoGame content pipeline intermediate output
+src/CatGame/Content/bin/
+src/CatGame/Content/obj/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Kiro spec files (not part of the submission)
+.kiro/
