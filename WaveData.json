@@ -1,0 +1,102 @@
+{
+  "Waves": [
+    {
+      "waveNumber": 1,
+      "spawnDelay": 1.0,
+      "zombieTypes": [
+        { "type": "zombie", "count": 5 }
+      ],
+      "completionMessage": "Wave 1 cleared!"
+    },
+    {
+      "waveNumber": 2,
+      "spawnDelay": 0.8,
+      "zombieTypes": [
+        { "type": "zombie", "count": 15 }
+      ],
+      "completionMessage": "Wave 2 cleared!"
+    },
+    {
+      "waveNumber": 3,
+      "spawnDelay": 0.6,
+      "zombieTypes": [
+        { "type": "zombie", "count": 20 }
+      ],
+      "completionMessage": "Wave 3 cleared!"
+    },
+    {
+      "waveNumber": 4,
+      "spawnDelay": 0.7,
+      "zombieTypes": [
+        { "type": "zombie", "count": 20 },
+        { "type": "skeleton", "count": 8 }
+      ],
+      "completionMessage": "Wave 4 cleared!"
+    },
+    {
+      "waveNumber": 5,
+      "spawnDelay": 0.6,
+      "zombieTypes": [
+        { "type": "zombie", "count": 20 },
+        { "type": "skeleton", "count": 15 },
+        { "type": "mage", "count": 3 }
+      ],
+      "completionMessage": "Wave 5 cleared!"
+    },
+    {
+      "waveNumber": 6,
+      "spawnDelay": 0.5,
+      "zombieTypes": [
+        { "type": "zombie", "count": 20 },
+        { "type": "skeleton", "count": 15 },
+        { "type": "mage", "count": 5 }
+      ],
+      "completionMessage": "Wave 6 cleared!"
+    },
+    {
+      "waveNumber": 7,
+      "spawnDelay": 0.45,
+      "zombieTypes": [
+        { "type": "zombie", "count": 25 },
+        { "type": "skeleton", "count": 20 },
+        { "type": "mage", "count": 10 },
+        { "type": "bringerOfDeath", "count": 4 }
+      ],
+      "completionMessage": "Wave 7 cleared!"
+    },
+    {
+      "waveNumber": 8,
+      "spawnDelay": 0.4,
+      "zombieTypes": [
+        { "type": "zombie", "count": 35 },
+        { "type": "skeleton", "count": 25 },
+        { "type": "mage", "count": 15 },
+        { "type": "bringerOfDeath", "count": 8 }
+      ],
+      "completionMessage": "Wave 8 cleared!"
+    },
+    {
+      "waveNumber": 9,
+      "spawnDelay": 0.35,
+      "zombieTypes": [
+        { "type": "zombie", "count": 40 },
+        { "type": "skeleton", "count": 30 },
+        { "type": "mage", "count": 20 },
+        { "type": "bringerOfDeath", "count": 13}
+      ],
+      "completionMessage": "Wave 9 cleared!"
+    },
+{
+  "waveNumber": 10,
+  "spawnDelay": 0.3,
+  "zombieTypes": [
+    { "type": "zombie", "count": 50 },
+    { "type": "skeleton", "count": 40 },
+    { "type": "mage", "count": 35 },
+    { "type": "bringerOfDeath", "count": 20 },
+    { "type": "necromancer", "count": 2 }
+  ],
+  "completionMessage": "Wave 10 cleared!"
+}
+  ]
+}

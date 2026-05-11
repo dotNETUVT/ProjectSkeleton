@@ -1,0 +1,184 @@
+{
+  "levels": [
+    {
+      "level": 1,
+      "xpRequired": 100,
+      "abilities": [
+        { "name": "Max Health +10", "type": "maxHealth", "value": 10, "rarity": 1.0, "icon": "Health" },
+        { "name": "Movement Speed +10%", "type": "speed", "value": 0.1, "rarity": 1.0, "icon": "Movement_speed" },
+        { "name": "Attack Speed +10%", "type": "attackSpeed", "value": 0.1, "rarity": 1.0, "icon": "Attack_speed" }
+      ]
+    },
+    {
+      "level": 2,
+      "xpRequired": 130,
+      "abilities": [
+        { "name": "Pickup Range +20%", "type": "pickupRange", "value": 0.2, "rarity": 1.0, "icon": "Pickup" },
+        { "name": "HP Regen +1/sec", "type": "regen", "value": 1, "rarity": 0.5, "icon": "HP_regen" },
+        { "name": "Multi-shot +1", "type": "multiShot", "value": 1, "rarity": 0.3, "icon": "Extra_bullet" }
+      ]
+    },
+    {
+      "level": 3,
+      "xpRequired": 169,
+      "abilities": [
+        { "name": "Damage +10%", "type": "damage", "value": 0.1, "rarity": 0.8, "icon": "Damage" },
+        { "name": "Spread Shot 30°", "type": "spreadShot", "value": 30, "rarity": 0.4, "icon": "Spread_shoot" },
+        { "name": "Movement Speed +10%", "type": "speed", "value": 0.1, "rarity": 1.0, "icon": "Movement_speed" }
+      ]
+    },
+    {
+      "level": 4,
+      "xpRequired": 220,
+      "abilities": [
+        { "name": "Max Health +15", "type": "maxHealth", "value": 15, "rarity": 1.0, "icon": "Health" },
+        { "name": "HP Regen +1/sec", "type": "regen", "value": 1, "rarity": 0.5, "icon": "HP_regen" },
+        { "name": "Multi-shot +1", "type": "multiShot", "value": 1, "rarity": 0.3, "icon": "Extra_bullet" }
+      ]
+    },
+    {
+      "level": 5,
+      "xpRequired": 286,
+      "abilities": [
+        { "name": "Spread Shot 45°", "type": "spreadShot", "value": 45, "rarity": 0.4, "icon": "Spread_shoot" },
+        { "name": "Attack Speed +20%", "type": "attackSpeed", "value": 0.2, "rarity": 0.7, "icon": "Attack_speed" },
+        { "name": "Pickup Range +30%", "type": "pickupRange", "value": 0.3, "rarity": 1.0, "icon": "Pickup" }
+      ]
+    },
+    {
+      "level": 6,
+      "xpRequired": 372,
+      "abilities": [
+        { "name": "Multi-shot +2", "type": "multiShot", "value": 2, "rarity": 0.2, "icon": "Extra_bullet" },
+         { "name": "Chain Lightning", "type": "chainLightning", "value": 1, "rarity": 0.4, "icon": "Chain" },
+        { "name": "Movement Speed +20%", "type": "speed", "value": 0.2, "rarity": 0.7, "icon": "Movement_speed" }
+      ]
+    },
+    {
+      "level": 7,
+      "xpRequired": 484,
+      "abilities": [
+        { "name": "Auto-Aim", "type": "autoAim", "value": 1, "rarity": 0.2, "icon": "Auto_aim" },
+        { "name": "Max Health +25", "type": "maxHealth", "value": 25, "rarity": 0.7, "icon": "Health" },
+        { "name": "Attack Speed +30%", "type": "attackSpeed", "value": 0.3, "rarity": 0.6, "icon": "Attack_speed" }
+      ]
+    },
+    {
+      "level": 8,
+      "xpRequired": 629,
+      "abilities": [
+        { "name": "Spread Shot 60°", "type": "spreadShot", "value": 60, "rarity": 0.3, "icon": "Spread_shoot" },
+        { "name": "Multi-shot +3", "type": "multiShot", "value": 3, "rarity": 0.15, "icon": "Extra_bullet" },
+        { "name": "HP Regen +2/sec", "type": "regen", "value": 2, "rarity": 0.4, "icon": "HP_regen" }
+      ]
+    },
+    {
+      "level": 9,
+      "xpRequired": 818,
+      "abilities": [
+        { "name": "Piercing Shots", "type": "piercing", "value": 1, "rarity": 0.2, "icon": "Piercing" },
+        { "name": "Movement Speed +30%", "type": "speed", "value": 0.3, "rarity": 0.5, "icon": "Movement_speed" },
+        { "name": "Pickup Range +80%", "type": "pickupRange", "value": 0.8, "rarity": 0.7, "icon": "Pickup" }
+      ]
+    },
+    {
+      "level": 10,
+      "xpRequired": 1063,
+      "abilities": [
+        { "name": "Multi+4 + Spread 90°", "type": "multiShot", "value": 4, "rarity": 0.1, "icon": "Extra_bullet" },
+        { "name": "Auto-Aim + Regen 1/s", "type": "autoAim", "value": 1, "rarity": 0.1, "icon": "Auto_aim" },
+        { "name": "Max Health +50", "type": "maxHealth", "value": 50, "rarity": 0.5, "icon": "Health" }
+      ]
+    },
+    {
+      "level": 11,
+      "xpRequired": 1382,
+      "abilities": [
+                { "name": "HP Regen +3/sec", "type": "regen", "value": 3, "rarity": 0.5, "icon": "HP_regen" },
+        { "name": "Max Health +20", "type": "maxHealth", "value": 20, "rarity": 1.0, "icon": "Health" },
+        { "name": "Damage +15%", "type": "damage", "value": 0.15, "rarity": 1.0, "icon": "Damage" }
+      ]
+    },
+    {
+      "level": 12,
+      "xpRequired": 1797,
+      "abilities": [
+        { "name": "Chain Lightning", "type": "chainLightning", "value": 1, "rarity": 0.4, "icon": "Chain" },
+        { "name": "Pickup Range +40%", "type": "pickupRange", "value": 0.4, "rarity": 1.0, "icon": "Pickup" },
+        { "name": "HP Regen +4/sec", "type": "regen", "value": 4, "rarity": 0.6, "icon": "HP_regen" }
+      ]
+    },
+    {
+      "level": 13,
+      "xpRequired": 2336,
+      "abilities": [
+        { "name": "Max Health +25", "type": "maxHealth", "value": 25, "rarity": 1.0, "icon": "Health" },
+        { "name": "Movement Speed +20%", "type": "speed", "value": 0.2, "rarity": 1.0, "icon": "Movement_speed" },
+        { "name": "Multi-shot +1", "type": "multiShot", "value": 1, "rarity": 0.4, "icon": "Extra_bullet" }
+      ]
+    },
+    {
+      "level": 14,
+      "xpRequired": 3037,
+      "abilities": [
+        { "name": "Damage +25%", "type": "damage", "value": 0.25, "rarity": 0.9, "icon": "Damage" },
+        { "name": "Pickup Range +60%", "type": "pickupRange", "value": 0.6, "rarity": 1.0, "icon": "Pickup" },
+        { "name": "Attack Speed +25%", "type": "attackSpeed", "value": 0.25, "rarity": 0.8, "icon": "Attack_speed" }
+      ]
+    },
+    {
+      "level": 15,
+      "xpRequired": 3948,
+      "abilities": [
+        { "name": "Max Health +35", "type": "maxHealth", "value": 35, "rarity": 1.0, "icon": "Health" },
+        { "name": "Movement Speed +25%", "type": "speed", "value": 0.25, "rarity": 1.0, "icon": "Movement_speed" },
+        { "name": "Spread Shot 75°", "type": "spreadShot", "value": 75, "rarity": 0.5, "icon": "Spread_shoot" }
+      ]
+    },
+    {
+      "level": 16,
+      "xpRequired": 5132,
+      "abilities": [
+        { "name": "Damage +30%", "type": "damage", "value": 0.3, "rarity": 0.8, "icon": "Damage" },
+        { "name": "HP Regen +3/sec", "type": "regen", "value": 3, "rarity": 0.5, "icon": "HP_regen" },
+        { "name": "Multi-shot +2", "type": "multiShot", "value": 2, "rarity": 0.3, "icon": "Extra_bullet" }
+      ]
+    },
+    {
+      "level": 17,
+      "xpRequired": 6672,
+      "abilities": [
+        { "name": "Max Health +40", "type": "maxHealth", "value": 40, "rarity": 1.0, "icon": "Health" },
+        { "name": "Movement Speed +30%", "type": "speed", "value": 0.3, "rarity": 0.9, "icon": "Movement_speed" },
+        { "name": "Pickup Range +100%", "type": "pickupRange", "value": 1.0, "rarity": 0.8, "icon": "Pickup" }
+      ]
+    },
+    {
+      "level": 18,
+      "xpRequired": 8674,
+      "abilities": [
+        { "name": "Damage +35%", "type": "damage", "value": 0.35, "rarity": 0.7, "icon": "Damage" },
+        { "name": "Attack Speed +35%", "type": "attackSpeed", "value": 0.35, "rarity": 0.7, "icon": "Attack_speed" },
+        { "name": "Spread Shot 90°", "type": "spreadShot", "value": 90, "rarity": 0.4, "icon": "Spread_shoot" }
+      ]
+    },
+    {
+      "level": 19,
+      "xpRequired": 11276,
+      "abilities": [
+        { "name": "Max Health +50", "type": "maxHealth", "value": 50, "rarity": 0.9, "icon": "Health" },
+        { "name": "HP Regen +5/sec", "type": "regen", "value": 5, "rarity": 0.5, "icon": "HP_regen" },
+        { "name": "Multi-shot +3", "type": "multiShot", "value": 3, "rarity": 0.2, "icon": "Extra_bullet" }
+      ]
+    },
+    {
+      "level": 20,
+      "xpRequired": 14659,
+      "abilities": [
+        { "name": "Damage +50%", "type": "damage", "value": 0.5, "rarity": 0.6, "icon": "Damage" },
+        { "name": "Movement Speed +40%", "type": "speed", "value": 0.4, "rarity": 0.8, "icon": "Movement_speed" },
+        { "name": "Pickup Range +150%", "type": "pickupRange", "value": 1.5, "rarity": 0.7, "icon": "Pickup" }
+      ]
+    }
+  ]
+}
