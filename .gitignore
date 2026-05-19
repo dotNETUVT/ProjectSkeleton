@@ -286,4 +286,13 @@ __pycache__/
 *.btp.cs
 *.btm.cs
 *.odx.cs
-*.xsd.cs
+
+# Asset archives and Tiled editor files are not used at runtime.
+Assets/**/*.tsx
+Assets/*.tmx
+Assets/*.rar
+Assets/Tiles/**/*.png
+!Assets/Tiles/Floors/Floor-Sand_01 64x64.png
+!Assets/Tiles/Floors/Floor-Sand_03-64x64.png
+!Assets/Tiles/Walls/Wall-Metal_04-64x64.png
+snake_grid_preview.png

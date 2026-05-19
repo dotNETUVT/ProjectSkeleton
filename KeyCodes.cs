@@ -1,4 +1,4 @@
-namespace TheAdventure;
+namespace DungeonSnake;
 
 public enum KeyCode : UInt16
 {

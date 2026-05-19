@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <PackageReference Include="SixLabors.ImageSharp" Version="3.1.11" />
+      <PackageReference Include="SixLabors.ImageSharp.Drawing" Version="2.1.7" />
+      <PackageReference Include="Silk.NET.SDL" Version="2.23.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Content Include="Assets\Snake.png" CopyToOutputDirectory="PreserveNewest" />
+      <Content Include="Assets\alagard.ttf" CopyToOutputDirectory="PreserveNewest" />
+      <Content Include="Assets\Tiles\Floors\Floor-Sand_01 64x64.png" CopyToOutputDirectory="PreserveNewest" />
+      <Content Include="Assets\Tiles\Floors\Floor-Sand_03-64x64.png" CopyToOutputDirectory="PreserveNewest" />
+      <Content Include="Assets\Tiles\Walls\Wall-Metal_04-64x64.png" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+
+</Project>

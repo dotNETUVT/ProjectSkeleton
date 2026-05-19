@@ -1,78 +1,107 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using Silk.NET.SDL;
+using DungeonSnake.Game;
+using DungeonSnake.Rendering;
 
-namespace TheAdventure;
+namespace DungeonSnake;
 
 public static class Program
 {
-    public static void Main()
+    private static readonly TimeSpan TickRate = TimeSpan.FromSeconds(1d / 8d);
+
+    public static async Task Main()
     {
-        var sdl = new Sdl(new SdlContext());
-
-        UInt64 framesRenderedCounter = 0;
-        var timer = new Stopwatch();
-
-        ReadOnlySpan<byte> keyboardState;
-        unsafe
+        using var sdlContext = new SdlContext();
+        var sdl = new Sdl(sdlContext);
+        var highScoreStore = new HighScoreStore("DungeonSnake");
+        var game = new SnakeGame(20, 20)
         {
-            keyboardState = new(sdl.GetKeyboardState(null), (int)KeyCode.Count);
-        }
+            HighScore = await highScoreStore.LoadAsync(),
+        };
 
-        Span<byte> mouseButtonStates = stackalloc byte[(int)MouseButton.Count];
-
-        var ev = new Event();
-
-        var sdlInitResult = sdl.Init(Sdl.InitVideo | Sdl.InitAudio | Sdl.InitEvents | Sdl.InitTimer | Sdl.InitGamecontroller |
-                                     Sdl.InitJoystick);
+        var sdlInitResult = sdl.Init(Sdl.InitVideo | Sdl.InitEvents | Sdl.InitTimer);
         if (sdlInitResult < 0)
         {
-            throw new InvalidOperationException("Failed to initialize SDL.");
+            throw SdlFailure(sdl, "Failed to initialize SDL.");
         }
 
-        IntPtr window;
-        unsafe
-        {
-            window = (IntPtr)sdl.CreateWindow(
-                "The Adventure", Sdl.WindowposUndefined, Sdl.WindowposUndefined, 800, 800,
-                (uint)WindowFlags.Resizable | (uint)WindowFlags.AllowHighdpi
-            );
+        RunApplication(sdl, game, highScoreStore);
+    }
 
-            if (window == IntPtr.Zero)
+    private static unsafe void RunApplication(Sdl sdl, SnakeGame game, IHighScoreStore highScoreStore)
+    {
+        Window* window = null;
+        Renderer* renderer = null;
+
+        try
+        {
+            window = CreateWindow(sdl);
+            renderer = CreateRenderer(sdl, window);
+            using var gameRenderer = new GameRenderer(sdl, renderer);
+
+            RunGameLoop(sdl, window, gameRenderer, game, highScoreStore);
+        }
+        finally
+        {
+            if (renderer != null)
             {
-                var ex = sdl.GetErrorAsException();
-                if (ex != null)
-                {
-                    throw ex;
-                }
-
-                throw new Exception("Failed to create window.");
-            }
-        }
-
-        IntPtr renderer;
-        unsafe
-        {
-            renderer = (IntPtr)sdl.CreateRenderer((Window*)window, -1, (uint)RendererFlags.Accelerated);
-            sdl.RenderSetVSync((Renderer*)renderer, 1);
-        }
-
-        if (renderer == IntPtr.Zero)
-        {
-            var ex = sdl.GetErrorAsException();
-            if (ex != null)
-            {
-                throw ex;
+                sdl.DestroyRenderer(renderer);
             }
 
-            throw new Exception("Failed to create renderer.");
+            if (window != null)
+            {
+                sdl.DestroyWindow(window);
+            }
+
+            sdl.Quit();
+        }
+    }
+
+    private static unsafe Window* CreateWindow(Sdl sdl)
+    {
+        var window = sdl.CreateWindow(
+            "Dungeon Snake",
+            Sdl.WindowposUndefined,
+            Sdl.WindowposUndefined,
+            GameRenderer.WindowSize,
+            GameRenderer.WindowSize,
+            (uint)WindowFlags.Resizable | (uint)WindowFlags.AllowHighdpi);
+
+        if (window == null)
+        {
+            throw SdlFailure(sdl, "Failed to create window.");
         }
 
-        var startX = 100;
-        var startY = 100;
-        var endX = 200;
-        var endY = 200;
+        return window;
+    }
 
-        bool quit = false;
+    private static unsafe Renderer* CreateRenderer(Sdl sdl, Window* window)
+    {
+        var renderer = sdl.CreateRenderer(window, -1, (uint)RendererFlags.Accelerated);
+        if (renderer == null)
+        {
+            throw SdlFailure(sdl, "Failed to create renderer.");
+        }
+
+        sdl.RenderSetVSync(renderer, 1);
+        return renderer;
+    }
+
+    private static unsafe void RunGameLoop(
+        Sdl sdl,
+        Window* window,
+        GameRenderer renderer,
+        SnakeGame game,
+        IHighScoreStore highScoreStore)
+    {
+        var ev = new Event();
+        var clock = Stopwatch.StartNew();
+        var lastFrame = clock.Elapsed;
+        var tickAccumulator = TimeSpan.Zero;
+        var quit = false;
+
+        UpdateWindowTitle(sdl, window, game);
+
         while (!quit)
         {
             while (sdl.PollEvent(ref ev) != 0)
@@ -83,154 +112,113 @@ public static class Program
                     break;
                 }
 
-                switch (ev.Type)
+                if (ev.Type == (uint)EventType.Keydown)
                 {
-                    case (uint)EventType.Windowevent:
-                    {
-                        switch (ev.Window.Event)
-                        {
-                            case (byte)WindowEventID.Shown:
-                            case (byte)WindowEventID.Exposed:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.Hidden:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.Moved:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.SizeChanged:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.Minimized:
-                            case (byte)WindowEventID.Maximized:
-                            case (byte)WindowEventID.Restored:
-                                break;
-                            case (byte)WindowEventID.Enter:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.Leave:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.FocusGained:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.FocusLost:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.Close:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.TakeFocus:
-                            {
-                                unsafe
-                                {
-                                    sdl.SetWindowInputFocus(sdl.GetWindowFromID(ev.Window.WindowID));
-                                }
-
-                                break;
-                            }
-                        }
-
-                        break;
-                    }
-
-                    case (uint)EventType.Fingermotion:
-                    {
-                        break;
-                    }
-
-                    case (uint)EventType.Mousemotion:
-                    {
-                        if (keyboardState[(byte)KeyCode.LShift] > 0)
-                        {
-                            endX = ev.Motion.X;
-                            endY = ev.Motion.Y;
-                        }
-                        else
-                        {
-                            startX = ev.Motion.X;
-                            startY = ev.Motion.Y;
-                        }
-
-                        break;
-                    }
-
-                    case (uint)EventType.Fingerdown:
-                    {
-                        mouseButtonStates[(byte)MouseButton.Primary] = 1;
-                        break;
-                    }
-                    case (uint)EventType.Mousebuttondown:
-                    {
-                        mouseButtonStates[ev.Button.Button] = 1;
-                        break;
-                    }
-
-                    case (uint)EventType.Fingerup:
-                    {
-                        mouseButtonStates[(byte)MouseButton.Primary] = 0;
-                        break;
-                    }
-
-                    case (uint)EventType.Mousebuttonup:
-                    {
-                        mouseButtonStates[ev.Button.Button] = 0;
-                        break;
-                    }
-
-                    case (uint)EventType.Mousewheel:
-                    {
-                        break;
-                    }
-
-                    case (uint)EventType.Keyup:
-                    {
-                        break;
-                    }
-
-                    case (uint)EventType.Keydown:
-                    {
-                        Console.WriteLine($"Key down: {(KeyCode)ev.Key.Keysym.Scancode}");
-                        break;
-                    }
+                    // Convert SDL key codes into game actions in one place.
+                    var command = ReadCommand((KeyCode)ev.Key.Keysym.Scancode);
+                    quit = HandleCommand(command, game) || quit;
                 }
             }
 
-            var elapsed = timer.Elapsed;
-            timer.Restart();
+            var now = clock.Elapsed;
+            tickAccumulator += now - lastFrame;
+            lastFrame = now;
 
-            // game.render(renderer, RenderEvent{ elapsed, framesRenderedCounter++ });
-            unsafe
+            // Move the snake on a fixed timer so speed does not depend on FPS.
+            while (tickAccumulator >= TickRate)
             {
-                var r = (Renderer *)renderer;
+                var previousStatus = game.Status;
 
-                sdl.SetRenderDrawColor(r, 255, 255, 255, 255);
-                sdl.RenderClear(r);
+                game.Tick();
 
-                sdl.SetRenderDrawColor(r, 255, 0, 0, 255);
-                sdl.RenderDrawLine(r, startX, startY, endX, endY);
+                if (previousStatus is GameStatus.Playing && game.Status is GameStatus.Won or GameStatus.Lost)
+                {
+                    // Only write the score after a finished round.
+                    SaveHighScore(highScoreStore, game.HighScore);
+                }
 
-                sdl.RenderPresent(r);
+                tickAccumulator -= TickRate;
             }
 
-            ++framesRenderedCounter;
+            UpdateWindowTitle(sdl, window, game);
+            renderer.Render(game);
+            sdl.Delay(1);
         }
+    }
 
-        unsafe
+    private static bool HandleCommand(PlayerCommand command, SnakeGame game)
+    {
+        switch (command)
         {
-            sdl.DestroyWindow((Window*)window);
+            case PlayerCommand.Quit:
+                return true;
+            case PlayerCommand.Start:
+                game.Start();
+                return false;
+            case PlayerCommand.Up:
+                game.ChangeDirection(Direction.Up);
+                return false;
+            case PlayerCommand.Down:
+                game.ChangeDirection(Direction.Down);
+                return false;
+            case PlayerCommand.Left:
+                game.ChangeDirection(Direction.Left);
+                return false;
+            case PlayerCommand.Right:
+                game.ChangeDirection(Direction.Right);
+                return false;
+            case PlayerCommand.None:
+            default:
+                return false;
         }
+    }
 
-        sdl.Quit();
+    private static PlayerCommand ReadCommand(KeyCode keyCode)
+    {
+        return keyCode switch
+        {
+            KeyCode.Escape => PlayerCommand.Quit,
+            KeyCode.Space or KeyCode.Return => PlayerCommand.Start,
+            KeyCode.Up or KeyCode.W => PlayerCommand.Up,
+            KeyCode.Down or KeyCode.S => PlayerCommand.Down,
+            KeyCode.Left or KeyCode.A => PlayerCommand.Left,
+            KeyCode.Right or KeyCode.D => PlayerCommand.Right,
+            _ => PlayerCommand.None,
+        };
+    }
+
+    private static unsafe void UpdateWindowTitle(Sdl sdl, Window* window, SnakeGame game)
+    {
+        var action = game.Status switch
+        {
+            GameStatus.Ready => "Press Space to start",
+            GameStatus.Playing => "WASD or arrows to move",
+            GameStatus.Won => "You won - press Space to restart",
+            GameStatus.Lost => "Game over - press Space to restart",
+            _ => string.Empty,
+        };
+
+        sdl.SetWindowTitle(window, $"Dungeon Snake | Score {game.Score} | High {game.HighScore} | {action}");
+    }
+
+    private static void SaveHighScore(IHighScoreStore highScoreStore, int highScore)
+    {
+        highScoreStore.SaveAsync(highScore).GetAwaiter().GetResult();
+    }
+
+    private static Exception SdlFailure(Sdl sdl, string fallbackMessage)
+    {
+        return (Exception?)sdl.GetErrorAsException() ?? new InvalidOperationException(fallbackMessage);
+    }
+
+    private enum PlayerCommand
+    {
+        None,
+        Start,
+        Quit,
+        Up,
+        Down,
+        Left,
+        Right,
     }
 }
