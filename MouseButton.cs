@@ -1,4 +1,4 @@
-namespace TheAdventure;
+namespace NutriQuest;
 
 public enum MouseButton : byte
 {
