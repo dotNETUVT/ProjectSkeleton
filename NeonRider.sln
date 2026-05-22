@@ -1,6 +1,11 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TheAdventure", "TheAdventure.csproj", "{ECF6F2E0-F990-4520-83FC-E39AE78A3B8D}"
+# Visual Studio Version 18
+VisualStudioVersion = 18.5.11723.231 stable
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NeonRider", "NeonRider.csproj", "{ECF6F2E0-F990-4520-83FC-E39AE78A3B8D}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{C5C71440-F728-4642-90AC-E454884C403B}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -12,5 +17,11 @@ Global
 		{ECF6F2E0-F990-4520-83FC-E39AE78A3B8D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{ECF6F2E0-F990-4520-83FC-E39AE78A3B8D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{ECF6F2E0-F990-4520-83FC-E39AE78A3B8D}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {C7565D5D-2BA7-45E8-9B7A-6FC40865FA89}
 	EndGlobalSection
 EndGlobal

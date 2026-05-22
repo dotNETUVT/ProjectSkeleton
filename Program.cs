@@ -1,236 +1,74 @@
-﻿using System.Diagnostics;
+﻿using Silk.NET.Core;
 using Silk.NET.SDL;
+using System;
 
-namespace TheAdventure;
+namespace NeonRider;
 
 public static class Program
 {
     public static void Main()
     {
         var sdl = new Sdl(new SdlContext());
+        sdl.Init(Sdl.InitVideo | Sdl.InitEvents);
+        using var audioEngine = new AudioEngine();
 
-        UInt64 framesRenderedCounter = 0;
-        var timer = new Stopwatch();
+        var gameWindow = new GameWindow(sdl);
+        var gameRenderer = new GameRenderer(sdl, gameWindow);
+        var gameLogic = new GameLogic(audioEngine);
+        var inputLogic = new InputLogic(sdl);
 
-        ReadOnlySpan<byte> keyboardState;
-        unsafe
-        {
-            keyboardState = new(sdl.GetKeyboardState(null), (int)KeyCode.Count);
-        }
-
-        Span<byte> mouseButtonStates = stackalloc byte[(int)MouseButton.Count];
-
-        var ev = new Event();
-
-        var sdlInitResult = sdl.Init(Sdl.InitVideo | Sdl.InitAudio | Sdl.InitEvents | Sdl.InitTimer | Sdl.InitGamecontroller |
-                                     Sdl.InitJoystick);
-        if (sdlInitResult < 0)
-        {
-            throw new InvalidOperationException("Failed to initialize SDL.");
-        }
-
-        IntPtr window;
-        unsafe
-        {
-            window = (IntPtr)sdl.CreateWindow(
-                "The Adventure", Sdl.WindowposUndefined, Sdl.WindowposUndefined, 800, 800,
-                (uint)WindowFlags.Resizable | (uint)WindowFlags.AllowHighdpi
-            );
-
-            if (window == IntPtr.Zero)
-            {
-                var ex = sdl.GetErrorAsException();
-                if (ex != null)
-                {
-                    throw ex;
-                }
-
-                throw new Exception("Failed to create window.");
-            }
-        }
-
-        IntPtr renderer;
-        unsafe
-        {
-            renderer = (IntPtr)sdl.CreateRenderer((Window*)window, -1, (uint)RendererFlags.Accelerated);
-            sdl.RenderSetVSync((Renderer*)renderer, 1);
-        }
-
-        if (renderer == IntPtr.Zero)
-        {
-            var ex = sdl.GetErrorAsException();
-            if (ex != null)
-            {
-                throw ex;
-            }
-
-            throw new Exception("Failed to create renderer.");
-        }
-
-        var startX = 100;
-        var startY = 100;
-        var endX = 200;
-        var endY = 200;
+        audioEngine.PlayMusic("assets/menu.mp3");
 
         bool quit = false;
+
         while (!quit)
         {
-            while (sdl.PollEvent(ref ev) != 0)
+            quit = inputLogic.ProcessInput();
+            if (quit) break;
+
+            if (gameLogic.CurrentState == GameState.GameOver && inputLogic.IsEnterPressed)
             {
-                if (ev.Type == (uint)EventType.Quit)
-                {
-                    quit = true;
-                    break;
-                }
-
-                switch (ev.Type)
-                {
-                    case (uint)EventType.Windowevent:
-                    {
-                        switch (ev.Window.Event)
-                        {
-                            case (byte)WindowEventID.Shown:
-                            case (byte)WindowEventID.Exposed:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.Hidden:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.Moved:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.SizeChanged:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.Minimized:
-                            case (byte)WindowEventID.Maximized:
-                            case (byte)WindowEventID.Restored:
-                                break;
-                            case (byte)WindowEventID.Enter:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.Leave:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.FocusGained:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.FocusLost:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.Close:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.TakeFocus:
-                            {
-                                unsafe
-                                {
-                                    sdl.SetWindowInputFocus(sdl.GetWindowFromID(ev.Window.WindowID));
-                                }
-
-                                break;
-                            }
-                        }
-
-                        break;
-                    }
-
-                    case (uint)EventType.Fingermotion:
-                    {
-                        break;
-                    }
-
-                    case (uint)EventType.Mousemotion:
-                    {
-                        if (keyboardState[(byte)KeyCode.LShift] > 0)
-                        {
-                            endX = ev.Motion.X;
-                            endY = ev.Motion.Y;
-                        }
-                        else
-                        {
-                            startX = ev.Motion.X;
-                            startY = ev.Motion.Y;
-                        }
-
-                        break;
-                    }
-
-                    case (uint)EventType.Fingerdown:
-                    {
-                        mouseButtonStates[(byte)MouseButton.Primary] = 1;
-                        break;
-                    }
-                    case (uint)EventType.Mousebuttondown:
-                    {
-                        mouseButtonStates[ev.Button.Button] = 1;
-                        break;
-                    }
-
-                    case (uint)EventType.Fingerup:
-                    {
-                        mouseButtonStates[(byte)MouseButton.Primary] = 0;
-                        break;
-                    }
-
-                    case (uint)EventType.Mousebuttonup:
-                    {
-                        mouseButtonStates[ev.Button.Button] = 0;
-                        break;
-                    }
-
-                    case (uint)EventType.Mousewheel:
-                    {
-                        break;
-                    }
-
-                    case (uint)EventType.Keyup:
-                    {
-                        break;
-                    }
-
-                    case (uint)EventType.Keydown:
-                    {
-                        Console.WriteLine($"Key down: {(KeyCode)ev.Key.Keysym.Scancode}");
-                        break;
-                    }
-                }
+                gameLogic.Reset();
             }
 
-            var elapsed = timer.Elapsed;
-            timer.Restart();
-
-            // game.render(renderer, RenderEvent{ elapsed, framesRenderedCounter++ });
-            unsafe
+            if (inputLogic.IsEscapePressed)
             {
-                var r = (Renderer *)renderer;
-
-                sdl.SetRenderDrawColor(r, 255, 255, 255, 255);
-                sdl.RenderClear(r);
-
-                sdl.SetRenderDrawColor(r, 255, 0, 0, 255);
-                sdl.RenderDrawLine(r, startX, startY, endX, endY);
-
-                sdl.RenderPresent(r);
+                quit = true;
+                break;
             }
 
-            ++framesRenderedCounter;
+            gameLogic.ProcessFrame(inputLogic);
+
+            // We start rendering the grid from the start to have it in the menu background
+            gameRenderer.RenderGrid(gameLogic.ScrollOffset, gameLogic.PlayerX);
+
+            // Branch start screen / game
+            if (gameLogic.CurrentState == GameState.StartScreen)
+            {
+                gameRenderer.RenderStartScreen(gameLogic.SelectedDifficulty);
+                gameRenderer.RenderPresent();
+            }
+            else
+            {
+                gameRenderer.RenderObjects(gameLogic.Obstacles, gameLogic.PlayerX, gameLogic.CurrentState);
+                gameRenderer.RenderPlayer(gameLogic.BikeState);
+
+                // Either UI stats / game over screen, not both
+                if (gameLogic.CurrentState == GameState.GameOver)
+                {
+                    gameRenderer.RenderGameOverScreen(gameLogic.DistanceTraveled, gameLogic.HighScore);
+                }
+                else
+                {
+                    gameRenderer.RenderUI(gameLogic._speed, gameLogic.DistanceTraveled, gameLogic.HighScore, gameLogic.CurrentState);
+                }
+
+                gameRenderer.RenderPresent();
+            }
+
         }
 
-        unsafe
-        {
-            sdl.DestroyWindow((Window*)window);
-        }
-
+        gameWindow.Destroy();
         sdl.Quit();
     }
 }

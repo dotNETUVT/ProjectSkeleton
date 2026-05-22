@@ -1,4 +1,4 @@
-namespace TheAdventure;
+namespace NeonRider;
 
 public enum KeyCode : UInt16
 {

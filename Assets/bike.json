@@ -1,0 +1,10 @@
+{
+  "frameWidth": 835,
+  "frameHeight": 325,
+  "fileName": "gimp_bike_sheet2.png",
+  "animations": {
+    "Left": 0,
+    "Center": 1,
+    "Right": 2
+  }
+}
