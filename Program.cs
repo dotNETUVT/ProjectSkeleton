@@ -72,6 +72,8 @@ public static class Program
         var endX = 200;
         var endY = 200;
 
+        var player = new CircleCharacter(100, 100);
+
         bool quit = false;
         while (!quit)
         {
@@ -200,7 +202,9 @@ public static class Program
 
                     case (uint)EventType.Keydown:
                     {
-                        Console.WriteLine($"Key down: {(KeyCode)ev.Key.Keysym.Scancode}");
+                        var key = (KeyCode)ev.Key.Keysym.Scancode;
+                        player.OnKeyDown(key);
+                        Console.WriteLine($"Key down: {key}");
                         break;
                     }
                 }
@@ -219,6 +223,8 @@ public static class Program
 
                 sdl.SetRenderDrawColor(r, 255, 0, 0, 255);
                 sdl.RenderDrawLine(r, startX, startY, endX, endY);
+
+                player.Draw(sdl, r);
 
                 sdl.RenderPresent(r);
             }
