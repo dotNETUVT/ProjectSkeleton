@@ -1,4 +1,4 @@
-namespace TheAdventure;
+namespace Snake.Input;
 
 public enum KeyCode : UInt16
 {
