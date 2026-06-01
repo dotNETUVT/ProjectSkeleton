@@ -8,7 +8,7 @@ Aim for a high score!
 
 
 
-![demo animation](./assets/demo.gif)
+![demo animation](./Assets/demo.gif)
 
 ## Controls: 
 
