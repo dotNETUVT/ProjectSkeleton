@@ -91,6 +91,8 @@ public static class Program
         int birdsCounter = 7;
         int min = 1;
         int max = 200;
+        bool[] birdsHitArray= new bool[birdsCounter];
+        int birdsHitCounter = 0;
         
         /*Create random positions for the birds (without collisions)*/
         for (int i = 1; i <= birdsCounter; i++)
@@ -98,8 +100,8 @@ public static class Program
             int Xposition = rnd.Next(min,i*max);
             min = i * max + 20;
             int Yposition = rnd.Next(20,400);
-            newBirdRect = new Rectangle<int>(Xposition,Yposition,80,10);
-            newBirdSquare = new Rectangle<int>(Xposition + 35,Yposition + 10,10,10);
+            newBirdRect = new Rectangle<int>(Xposition,Yposition,60,7);
+            newBirdSquare = new Rectangle<int>(Xposition + 26,Yposition + 5,7,7);
             birdsLstRectangles.Add(newBirdRect);
             birdsLstSquares.Add(newBirdSquare);
         }
@@ -198,12 +200,12 @@ public static class Program
                 sdl.SetRenderDrawColor(r, 0, 0, 0, 0);
                 
                 //birds
-                for (int i = 0; i < birdsCounter; i++)
+                for (int i = 0; i < birdsLstRectangles.Count; i++)
                 {
                     Silk.NET.Maths.Rectangle<int> birdRect =  birdsLstRectangles[i];
                     Silk.NET.Maths.Rectangle<int> birdSquare =  birdsLstSquares[i];
                     sdl.RenderFillRect(r,&birdRect);
-                    sdl.RenderDrawRect(r,&birdSquare);
+                    sdl.RenderDrawRect(r,&birdRect);
                     sdl.RenderFillRect(r,&birdSquare);
                     sdl.RenderDrawRect(r,&birdSquare);
                 }
@@ -213,7 +215,7 @@ public static class Program
                 /*Remark: To detect the pressing of Enter, because we are dealing with frames,
                  it will enter the condition only when Enter is pressed in the current frame, 
                  and it is not pressed in the previous frame*/
-                if (keyboardState[(byte)KeyCode.Return] > 0 && pastEnterReleased)
+                if (keyboardState[(byte)KeyCode.Return] > 0 && pastEnterReleased && projectilesLst.Count < 7)
                 {
                     enterPressedCounter++;
                     
@@ -223,28 +225,47 @@ public static class Program
                 }
 
                 /*As long as it has not reached the -25 point on Y axis, the rectangle will keep be translated to that position*/
-                for (int i = 0; i < enterPressedCounter; i++)
+                for (int i = 0; i < projectilesLst.Count; i++)
                 {
                     Silk.NET.Maths.Rectangle<int> rect1;
                     if (projectilesLst[i].Origin.Y != -25) // -25 in order to not see the square
                     {
-                        for (int j = 0; j < birdsCounter; j++)
+                        for (int j = 0; j < birdsLstRectangles.Count; j++)
                         {
-                            if (birdsLstRectangles[j].Contains(projectilesLst[i]) ||
-                                birdsLstSquares[j].Contains(projectilesLst[i]))
+                            if (birdsLstRectangles[j].Contains(projectilesLst[i].Origin) ||
+                                birdsLstSquares[j].Contains(projectilesLst[i].Origin) || 
+                                birdsLstRectangles[j].Contains(projectilesLst[i].Max) ||
+                                birdsLstSquares[j].Contains(projectilesLst[i].Max))
+                            {
+                                Console.WriteLine("Projectil hit the bird");
+                                //birdsLstRectangles.Remove(birdsLstRectangles[j]);
+                                //birdsLstSquares.Remove(birdsLstSquares[j]);
+                                //projectilesLst.Remove(projectilesLst[i]);
+                                sdl.SetRenderDrawColor(r, 255, 255, 255, 255);
+                                sdl.RenderFillRect(r,&rect1);
+                                sdl.RenderDrawRect(r,&rect1);
+                                birdsHitArray[j] =  true;
+                            }
+                        }
+                        /*Fac pasarile albe pana se termina for-ul exterior si dupa le sterg pe cele care au fost atinse*/
+                        for (int z = 0; z < birdsHitArray.Length; z++)
+                        {
+                            if (birdsHitArray[z])
                             {
                                 sdl.SetRenderDrawColor(r, 255, 255, 255, 255);
                                 sdl.RenderFillRect(r,&rect1);
                                 sdl.RenderDrawRect(r,&rect1);
                             }
-                        }
-                        projectilesLst[i] = projectilesLst[i].GetTranslated(translateProjectil);
-                    }
-
-                    rect1 =  projectilesLst[i];
+                            else
+                            {
+                                projectilesLst[i] = projectilesLst[i].GetTranslated(translateProjectil);
+                                                    rect1 =  projectilesLst[i];
                     
                     sdl.RenderFillRect(r,&rect1);
                     sdl.RenderDrawRect(r,&rect1);
+                            }
+                        }
+                    }
                 }
                 
                 /*Remark: Window width and height are 800, but because of the High-DPI Display Effect,
