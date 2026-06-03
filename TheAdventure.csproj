@@ -14,4 +14,10 @@
       <PackageReference Include="Silk.NET.Windowing.Sdl" Version="2.23.0" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Content Include="Assets/PixelFont.json">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </Content>
+    </ItemGroup>
+
 </Project>
