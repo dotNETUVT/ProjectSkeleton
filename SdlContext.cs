@@ -1,9 +1,9 @@
+using Silk.NET.Core.Contexts;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.InteropServices;
-using Silk.NET.Core.Contexts;
 
-namespace TheAdventure;
+namespace Worm;
 
 public class SdlContext : INativeContext
 {
