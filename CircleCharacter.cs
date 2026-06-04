@@ -1,46 +1,92 @@
-// AI-generated
 using Silk.NET.SDL;
 
 namespace TheAdventure;
 
-public sealed class CircleCharacter
+public class CircleCharacter
 {
-    public const int DefaultRadius = 16;
-    private const int MoveStepPixels = 5;
+    public const int DefaultRadius = 14;
+    protected const double MoveSpeedPixelsPerSecond = 100;
+    private const int SweepStepPixels = 1;
 
-    public int X { get; private set; }
-    public int Y { get; private set; }
+    public int X { get; protected set; }
+    public int Y { get; protected set; }
     public int Radius { get; }
 
-    public CircleCharacter(int x, int y, int radius = DefaultRadius)
+    protected CircleCharacter(int x, int y, int radius = DefaultRadius)
     {
         X = x;
         Y = y;
         Radius = radius;
     }
 
-    public void OnKeyDown(KeyCode key)
+    protected void TryMove(Maze maze, int deltaX, int deltaY)
     {
-        switch (key)
+        SweepAxis(maze, deltaX, 0);
+        SweepAxis(maze, 0, deltaY);
+    }
+    
+    // AI-generated
+    private void SweepAxis(Maze maze, int deltaX, int deltaY)
+    {
+        if (deltaX == 0 && deltaY == 0)
         {
-            case KeyCode.Up:
-                Y -= MoveStepPixels;
+            return;
+        }
+
+        var signX = Math.Sign(deltaX);
+        var signY = Math.Sign(deltaY);
+        var remainingX = Math.Abs(deltaX);
+        var remainingY = Math.Abs(deltaY);
+
+        while (remainingX > 0 || remainingY > 0)
+        {
+            var stepX = remainingX > 0 ? Math.Min(SweepStepPixels, remainingX) : 0;
+            var stepY = remainingY > 0 ? Math.Min(SweepStepPixels, remainingY) : 0;
+
+            if (stepX > 0 && maze.CircleHitsWall(X + signX * stepX, Y, Radius))
+            {
                 break;
-            case KeyCode.Down:
-                Y += MoveStepPixels;
+            }
+
+            if (stepY > 0 && maze.CircleHitsWall(X, Y + signY * stepY, Radius))
+            {
                 break;
-            case KeyCode.Left:
-                X -= MoveStepPixels;
-                break;
-            case KeyCode.Right:
-                X += MoveStepPixels;
-                break;
+            }
+
+            if (stepX > 0)
+            {
+                X += signX * stepX;
+                remainingX -= stepX;
+            }
+
+            if (stepY > 0)
+            {
+                Y += signY * stepY;
+                remainingY -= stepY;
+            }
         }
     }
+    // end AI-generated
 
-    public unsafe void Draw(Sdl sdl, Renderer* renderer)
+    protected static int MovementDelta(double speed, double deltaSeconds) =>
+        Math.Max(1, (int)(speed * deltaSeconds));
+
+    public void ResetPosition(int x, int y)
     {
-        sdl.SetRenderDrawColor(renderer, 255, 255, 0, 255);
+        X = x;
+        Y = y;
+    }
+
+    public unsafe void Draw(Sdl sdl, Renderer* renderer) =>
+        DrawCircle(sdl, renderer, DrawColorR, DrawColorG, DrawColorB);
+
+    protected virtual byte DrawColorR => 255;
+    protected virtual byte DrawColorG => 255;
+    protected virtual byte DrawColorB => 0;
+
+    protected unsafe void DrawCircle(Sdl sdl, Renderer* renderer, byte red, byte green, byte blue)
+    {
+        sdl.SetRenderDrawColor(renderer, red, green, blue, 255);
 
         var radiusSquared = Radius * Radius;
         for (var dy = -Radius; dy <= Radius; dy++)
@@ -55,4 +101,3 @@ public sealed class CircleCharacter
         }
     }
 }
-// end AI-generated

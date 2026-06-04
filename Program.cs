@@ -8,22 +8,13 @@ public static class Program
     public static void Main()
     {
         var sdl = new Sdl(new SdlContext());
-
-        UInt64 framesRenderedCounter = 0;
         var timer = new Stopwatch();
+        timer.Start();
 
-        ReadOnlySpan<byte> keyboardState;
-        unsafe
-        {
-            keyboardState = new(sdl.GetKeyboardState(null), (int)KeyCode.Count);
-        }
+        var mazePath = Path.Combine(AppContext.BaseDirectory, "maze.txt");
+        var game = new Game(mazePath);
 
-        Span<byte> mouseButtonStates = stackalloc byte[(int)MouseButton.Count];
-
-        var ev = new Event();
-
-        var sdlInitResult = sdl.Init(Sdl.InitVideo | Sdl.InitAudio | Sdl.InitEvents | Sdl.InitTimer | Sdl.InitGamecontroller |
-                                     Sdl.InitJoystick);
+        var sdlInitResult = sdl.Init(Sdl.InitVideo | Sdl.InitEvents | Sdl.InitTimer);
         if (sdlInitResult < 0)
         {
             throw new InvalidOperationException("Failed to initialize SDL.");
@@ -33,8 +24,12 @@ public static class Program
         unsafe
         {
             window = (IntPtr)sdl.CreateWindow(
-                "The Adventure", Sdl.WindowposUndefined, Sdl.WindowposUndefined, 800, 800,
-                (uint)WindowFlags.Resizable | (uint)WindowFlags.AllowHighdpi
+                "Pac-Man",
+                Sdl.WindowposUndefined,
+                Sdl.WindowposUndefined,
+                game.WindowWidth,
+                game.WindowHeight,
+                (uint)WindowFlags.AllowHighdpi
             );
 
             if (window == IntPtr.Zero)
@@ -67,14 +62,17 @@ public static class Program
             throw new Exception("Failed to create renderer.");
         }
 
-        var startX = 100;
-        var startY = 100;
-        var endX = 200;
-        var endY = 200;
+        ReadOnlySpan<byte> keyboardState;
+        unsafe
+        {
+            keyboardState = new(sdl.GetKeyboardState(null), (int)KeyCode.Count);
+        }
 
-        var player = new CircleCharacter(100, 100);
+        Span<byte> mouseButtonStates = stackalloc byte[(int)MouseButton.Count];
 
-        bool quit = false;
+        var ev = new Event();
+        var quit = false;
+
         while (!quit)
         {
             while (sdl.PollEvent(ref ev) != 0)
@@ -153,17 +151,6 @@ public static class Program
 
                     case (uint)EventType.Mousemotion:
                     {
-                        if (keyboardState[(byte)KeyCode.LShift] > 0)
-                        {
-                            endX = ev.Motion.X;
-                            endY = ev.Motion.Y;
-                        }
-                        else
-                        {
-                            startX = ev.Motion.X;
-                            startY = ev.Motion.Y;
-                        }
-
                         break;
                     }
 
@@ -202,38 +189,33 @@ public static class Program
 
                     case (uint)EventType.Keydown:
                     {
-                        var key = (KeyCode)ev.Key.Keysym.Scancode;
-                        player.OnKeyDown(key);
-                        Console.WriteLine($"Key down: {key}");
+                        game.OnKeyDown((KeyCode)ev.Key.Keysym.Scancode);
                         break;
                     }
                 }
             }
 
+            unsafe
+            {
+                keyboardState = new(sdl.GetKeyboardState(null), (int)KeyCode.Count);
+            }
+
             var elapsed = timer.Elapsed;
             timer.Restart();
 
-            // game.render(renderer, RenderEvent{ elapsed, framesRenderedCounter++ });
+            game.Update(elapsed, keyboardState);
+
             unsafe
             {
-                var r = (Renderer *)renderer;
-
-                sdl.SetRenderDrawColor(r, 255, 255, 255, 255);
-                sdl.RenderClear(r);
-
-                sdl.SetRenderDrawColor(r, 255, 0, 0, 255);
-                sdl.RenderDrawLine(r, startX, startY, endX, endY);
-
-                player.Draw(sdl, r);
-
+                var r = (Renderer*)renderer;
+                game.Draw(sdl, r);
                 sdl.RenderPresent(r);
             }
-
-            ++framesRenderedCounter;
         }
 
         unsafe
         {
+            sdl.DestroyRenderer((Renderer*)renderer);
             sdl.DestroyWindow((Window*)window);
         }
 
