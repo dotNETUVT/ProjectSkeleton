@@ -92,6 +92,14 @@ public sealed class Game
         {
             enemy.Draw(sdl, renderer);
         }
+
+        const int scorePadding = 8;
+        BitmapFont.DrawScore(
+            sdl,
+            renderer,
+            _maze.EatenCoins,
+            WindowWidth - scorePadding,
+            scorePadding);
     }
 
     private void Restart()

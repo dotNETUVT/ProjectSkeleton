@@ -10,6 +10,7 @@ public sealed class Maze
 
     public int Width { get; }
     public int Height { get; }
+    public int TotalCoins { get; }
     public (int X, int Y) PacmanStart { get; private set; }
     public IReadOnlyList<(int X, int Y)> EnemySpawns { get; }
 
@@ -20,6 +21,7 @@ public sealed class Maze
         Height = tiles.GetLength(1);
         PacmanStart = pacmanStart;
         EnemySpawns = enemySpawns;
+        TotalCoins = CountCoins();
     }
 
     public static Maze LoadFromFile(string path)
@@ -89,7 +91,11 @@ public sealed class Maze
         return new Maze(tiles, pacmanStart.Value, enemySpawns);
     }
 
-    public int RemainingCoins =>
+    public int RemainingCoins => CountCoins();
+
+    public int EatenCoins => TotalCoins - RemainingCoins;
+
+    private int CountCoins() =>
         Enumerable.Range(0, Width)
             .SelectMany(x => Enumerable.Range(0, Height).Select(y => _tiles[x, y]))
             .Count(tile => tile == TileType.Coin);
