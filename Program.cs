@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using Silk.NET.SDL;
 
 namespace TheAdventure;
@@ -9,7 +9,6 @@ public static class Program
     {
         var sdl = new Sdl(new SdlContext());
 
-        UInt64 framesRenderedCounter = 0;
         var timer = new Stopwatch();
 
         ReadOnlySpan<byte> keyboardState;
@@ -33,7 +32,7 @@ public static class Program
         unsafe
         {
             window = (IntPtr)sdl.CreateWindow(
-                "The Adventure", Sdl.WindowposUndefined, Sdl.WindowposUndefined, 800, 800,
+                "Breakout", Sdl.WindowposUndefined, Sdl.WindowposUndefined, BreakoutGame.Width, BreakoutGame.Height,
                 (uint)WindowFlags.Resizable | (uint)WindowFlags.AllowHighdpi
             );
 
@@ -67,10 +66,8 @@ public static class Program
             throw new Exception("Failed to create renderer.");
         }
 
-        var startX = 100;
-        var startY = 100;
-        var endX = 200;
-        var endY = 200;
+        var game = new BreakoutGame();
+        timer.Start();
 
         bool quit = false;
         while (!quit)
@@ -151,17 +148,7 @@ public static class Program
 
                     case (uint)EventType.Mousemotion:
                     {
-                        if (keyboardState[(byte)KeyCode.LShift] > 0)
-                        {
-                            endX = ev.Motion.X;
-                            endY = ev.Motion.Y;
-                        }
-                        else
-                        {
-                            startX = ev.Motion.X;
-                            startY = ev.Motion.Y;
-                        }
-
+                        game.HandleEvent(ev);
                         break;
                     }
 
@@ -200,7 +187,15 @@ public static class Program
 
                     case (uint)EventType.Keydown:
                     {
-                        Console.WriteLine($"Key down: {(KeyCode)ev.Key.Keysym.Scancode}");
+                        // AI-generated
+                        if ((KeyCode)ev.Key.Keysym.Scancode == KeyCode.Escape)
+                        {
+                            quit = true;
+                            break;
+                        }
+
+                        game.HandleEvent(ev);
+                        // end AI-generated
                         break;
                     }
                 }
@@ -209,25 +204,20 @@ public static class Program
             var elapsed = timer.Elapsed;
             timer.Restart();
 
-            // game.render(renderer, RenderEvent{ elapsed, framesRenderedCounter++ });
             unsafe
             {
-                var r = (Renderer *)renderer;
-
-                sdl.SetRenderDrawColor(r, 255, 255, 255, 255);
-                sdl.RenderClear(r);
-
-                sdl.SetRenderDrawColor(r, 255, 0, 0, 255);
-                sdl.RenderDrawLine(r, startX, startY, endX, endY);
-
-                sdl.RenderPresent(r);
+                // AI-generated
+                game.Update((float)elapsed.TotalSeconds, keyboardState);
+                game.Render(sdl, (Renderer*)renderer);
+                // end AI-generated
             }
-
-            ++framesRenderedCounter;
         }
 
         unsafe
         {
+            // AI-generated
+            sdl.DestroyRenderer((Renderer*)renderer);
+            // end AI-generated
             sdl.DestroyWindow((Window*)window);
         }
 
