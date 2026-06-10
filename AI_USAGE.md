@@ -1,0 +1,1 @@
+- The initial versions of Position, Direction, Tile, Player, Enemy, Treasure and Grid were drafted with ChatGPT and then reviewed/adapted manually.
