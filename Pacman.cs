@@ -4,8 +4,11 @@ namespace TheAdventure;
 
 public sealed class Pacman : CircleCharacter, IGameEntity
 {
+    private const int WallCollisionRadius = 11;
     private const double MovementFrameSeconds = 0.1;
     private const double IdleFrameSeconds = 0.15;
+
+    public override int CollisionRadius => WallCollisionRadius;
 
     private readonly SpriteAnimation _movementAnimation = new();
     private readonly SpriteAnimation _idleAnimation = new();

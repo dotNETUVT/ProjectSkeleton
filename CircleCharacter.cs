@@ -11,6 +11,7 @@ public class CircleCharacter
     public int X { get; protected set; }
     public int Y { get; protected set; }
     public int Radius { get; }
+    public virtual int CollisionRadius => Radius;
 
     protected CircleCharacter(int x, int y, int radius = DefaultRadius)
     {
@@ -46,12 +47,12 @@ public class CircleCharacter
             var stepX = remainingX > 0 ? Math.Min(SweepStepPixels, remainingX) : 0;
             var stepY = remainingY > 0 ? Math.Min(SweepStepPixels, remainingY) : 0;
 
-            if (stepX > 0 && maze.CircleHitsWall(X + signX * stepX, Y, Radius))
+            if (stepX > 0 && maze.CircleHitsWall(X + signX * stepX, Y, CollisionRadius))
             {
                 break;
             }
 
-            if (stepY > 0 && maze.CircleHitsWall(X, Y + signY * stepY, Radius))
+            if (stepY > 0 && maze.CircleHitsWall(X, Y + signY * stepY, CollisionRadius))
             {
                 break;
             }
