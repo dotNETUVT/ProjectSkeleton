@@ -1,6 +1,6 @@
 # Neon Survivor
 
-Neon Survivor is a fast-paced, geometric top-down survival game built in C# utilizing the .NET 10 LTS runtime and Silk.NET for SDL2 bindings. Survive endless waves of geometric enemies, collect XP shards to level up, and choose tactical upgrades to stay alive for as long as possible. 
+Neon Survivor is a fast-paced, geometric top-down survival game built in C# utilizing the .NET 10 LTS runtime and Silk.NET for SDL2 bindings. Survive intense waves of geometric enemies for a full 3 minutes, collect XP shards to level up, and choose tactical upgrades to achieve victory.
 
 ## Features
 * **Custom Game Engine**: Built from scratch over the provided skeleton, featuring a robust `Input -> Update -> Render` game loop.
