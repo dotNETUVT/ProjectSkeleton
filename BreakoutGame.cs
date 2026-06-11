@@ -14,9 +14,11 @@ public sealed class BreakoutGame
     private const float PaddleSpeed = 560f;
 
     private const float BallSize = 14f;
+    private const float BallSpeed = 390f;
 
     private RectF _paddle;
     private RectF _ball;
+    private Vector2 _ballVelocity;
     private BreakoutState _state;
     private bool _mouseControlEnabled;
 
@@ -32,7 +34,11 @@ public sealed class BreakoutGame
             case (uint)EventType.Mousemotion:
                 _mouseControlEnabled = true;
                 MovePaddleTo(ev.Motion.X - _paddle.W / 2f);
-                ParkBallOnPaddle();
+                if (_state == BreakoutState.Ready)
+                {
+                    ParkBallOnPaddle();
+                }
+
                 break;
 
             case (uint)EventType.Keydown:
@@ -40,6 +46,11 @@ public sealed class BreakoutGame
                 if (key is KeyCode.Left or KeyCode.Right or KeyCode.A or KeyCode.D)
                 {
                     _mouseControlEnabled = false;
+                }
+
+                if (key is KeyCode.Space or KeyCode.Return)
+                {
+                    LaunchOrRestart();
                 }
 
                 break;
@@ -66,8 +77,30 @@ public sealed class BreakoutGame
             if (direction != 0f)
             {
                 MovePaddleTo(_paddle.X + direction * PaddleSpeed * deltaSeconds);
-                ParkBallOnPaddle();
             }
+        }
+
+        if (_state == BreakoutState.Ready)
+        {
+            ParkBallOnPaddle();
+            return;
+        }
+
+        if (_state != BreakoutState.Playing)
+        {
+            return;
+        }
+
+        _ball.X += _ballVelocity.X * deltaSeconds;
+        _ball.Y += _ballVelocity.Y * deltaSeconds;
+
+        HandleWallCollisions();
+        HandlePaddleCollision();
+
+        if (_ball.Y > Height)
+        {
+            _state = BreakoutState.Ready;
+            ResetPaddleAndBall();
         }
     }
 
@@ -96,6 +129,16 @@ public sealed class BreakoutGame
     {
         _paddle = new RectF((Width - PaddleWidth) / 2f, PaddleY, PaddleWidth, PaddleHeight);
         ParkBallOnPaddle();
+        _ballVelocity = new Vector2(0f, 0f);
+    }
+
+    private void LaunchOrRestart()
+    {
+        if (_state == BreakoutState.Ready)
+        {
+            _state = BreakoutState.Playing;
+            _ballVelocity = new Vector2(BallSpeed * 0.35f, -BallSpeed);
+        }
     }
 
     private void ParkBallOnPaddle()
@@ -111,6 +154,44 @@ public sealed class BreakoutGame
     {
         _paddle.X = Math.Clamp(x, 0f, Width - _paddle.W);
     }
+
+    // AI-generated
+    private void HandleWallCollisions()
+    {
+        if (_ball.X <= 0f)
+        {
+            _ball.X = 0f;
+            _ballVelocity.X = Math.Abs(_ballVelocity.X);
+        }
+        else if (_ball.Right >= Width)
+        {
+            _ball.X = Width - _ball.W;
+            _ballVelocity.X = -Math.Abs(_ballVelocity.X);
+        }
+
+        if (_ball.Y <= 0f)
+        {
+            _ball.Y = 0f;
+            _ballVelocity.Y = Math.Abs(_ballVelocity.Y);
+        }
+    }
+
+    private void HandlePaddleCollision()
+    {
+        if (_ballVelocity.Y <= 0f || !_ball.Intersects(_paddle))
+        {
+            return;
+        }
+
+        _ball.Y = _paddle.Y - _ball.H;
+
+        var hitPosition = (_ball.CenterX - _paddle.CenterX) / (_paddle.W / 2f);
+        hitPosition = Math.Clamp(hitPosition, -1f, 1f);
+
+        _ballVelocity.X = hitPosition * BallSpeed * 0.9f;
+        _ballVelocity.Y = -BallSpeed;
+    }
+    // end AI-generated
 
     private static bool IsDown(ReadOnlySpan<byte> keyboardState, KeyCode key)
     {
