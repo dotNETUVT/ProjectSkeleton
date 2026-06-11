@@ -35,8 +35,13 @@ public static class BitmapFont
         [0x1F, 0x10, 0x10, 0x1E, 0x10, 0x10, 0x1F], // E
         [0x00, 0x04, 0x00, 0x00, 0x04, 0x00, 0x00], // :
         [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00], // space
+        [0x11, 0x11, 0x11, 0x1F, 0x11, 0x11, 0x11], // H
+        [0x0E, 0x04, 0x04, 0x04, 0x04, 0x04, 0x0E], // I
+        [0x0E, 0x11, 0x10, 0x17, 0x11, 0x11, 0x0E], // G
     ];
     // end AI-generated
+
+    public static int LineHeight => GlyphHeight * Scale;
 
     public static unsafe void DrawScore(
         Sdl sdl,
@@ -48,6 +53,17 @@ public static class BitmapFont
         byte green = 255,
         byte blue = 255) =>
         DrawText(sdl, renderer, $"SCORE: {eatenCoins}", rightX, topY, red, green, blue);
+
+    public static unsafe void DrawHighScore(
+        Sdl sdl,
+        Renderer* renderer,
+        int highScore,
+        int rightX,
+        int topY,
+        byte red = 200,
+        byte green = 200,
+        byte blue = 100) =>
+        DrawText(sdl, renderer, $"HIGH SCORE: {highScore}", rightX, topY, red, green, blue);
 
     public static unsafe void DrawText(
         Sdl sdl,
@@ -66,8 +82,7 @@ public static class BitmapFont
 
         for (var i = 0; i < text.Length; i++)
         {
-            if (!TryGetGlyphRows(text[i], out var rows))
-            {
+            if (!TryGetGlyphRows(text[i], out var rows)){
                 continue;
             }
 
@@ -77,8 +92,7 @@ public static class BitmapFont
 
     private static bool TryGetGlyphRows(char character, out byte[] rows)
     {
-        if (character is >= '0' and <= '9')
-        {
+        if (character is >= '0' and <= '9'){
             rows = DigitRows[character - '0'];
             return true;
         }
@@ -92,6 +106,9 @@ public static class BitmapFont
             'E' => LetterRows[4],
             ':' => LetterRows[5],
             ' ' => LetterRows[6],
+            'H' => LetterRows[7],
+            'I' => LetterRows[8],
+            'G' => LetterRows[9],
             _ => null!,
         };
 

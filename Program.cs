@@ -12,7 +12,8 @@ public static class Program
         timer.Start();
 
         var mazePath = Path.Combine(AppContext.BaseDirectory, "maze.txt");
-        var game = new Game(mazePath);
+        var highScorePath = Path.Combine(Directory.GetCurrentDirectory(), "highscore.txt");
+        var game = new Game(mazePath, highScorePath: highScorePath);
 
         var sdlInitResult = sdl.Init(Sdl.InitVideo | Sdl.InitEvents | Sdl.InitTimer);
         if (sdlInitResult < 0)
@@ -60,6 +61,11 @@ public static class Program
             }
 
             throw new Exception("Failed to create renderer.");
+        }
+
+        unsafe
+        {
+            game.Initialize(sdl, (Renderer*)renderer);
         }
 
         ReadOnlySpan<byte> keyboardState;
@@ -215,6 +221,7 @@ public static class Program
 
         unsafe
         {
+            game.Dispose();
             sdl.DestroyRenderer((Renderer*)renderer);
             sdl.DestroyWindow((Window*)window);
         }
