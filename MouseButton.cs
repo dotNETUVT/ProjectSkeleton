@@ -1,7 +1,6 @@
 namespace TheAdventure;
 
-public enum MouseButton : byte
-{
+public enum MouseButton : byte{
     Primary = 1,
     Middle,
     Secondary,

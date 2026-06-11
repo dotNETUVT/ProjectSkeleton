@@ -19,12 +19,15 @@ public class CircleCharacter
         Radius = radius;
     }
 
-    protected void TryMove(Maze maze, int deltaX, int deltaY)
+    protected bool TryMove(Maze maze, int deltaX, int deltaY)
     {
+        var startX = X;
+        var startY = Y;
         SweepAxis(maze, deltaX, 0);
         SweepAxis(maze, 0, deltaY);
+        return X != startX || Y != startY;
     }
-    
+
     // AI-generated
     private void SweepAxis(Maze maze, int deltaX, int deltaY)
     {
@@ -77,7 +80,7 @@ public class CircleCharacter
         Y = y;
     }
 
-    public unsafe void Draw(Sdl sdl, Renderer* renderer) =>
+    public virtual unsafe void Draw(Sdl sdl, Renderer* renderer, SpriteSheet? sprites) =>
         DrawCircle(sdl, renderer, DrawColorR, DrawColorG, DrawColorB);
 
     protected virtual byte DrawColorR => 255;

@@ -4,6 +4,13 @@ namespace TheAdventure;
 
 public sealed class Pacman : CircleCharacter, IGameEntity
 {
+    private const double MovementFrameSeconds = 0.1;
+    private const double IdleFrameSeconds = 0.15;
+
+    private readonly SpriteAnimation _movementAnimation = new();
+    private readonly SpriteAnimation _idleAnimation = new();
+    private bool _isMoving;
+
     public Pacman(int x, int y, int radius = DefaultRadius)
         : base(x, y, radius)
     {
@@ -44,10 +51,41 @@ public sealed class Pacman : CircleCharacter, IGameEntity
 
         if (deltaX == 0 && deltaY == 0)
         {
+            _isMoving = false;
+            _idleAnimation.Update(deltaSeconds, CharacterSpriteFrames.PacmanIdle.Length, IdleFrameSeconds);
             return;
         }
 
-        TryMove(context.Maze, deltaX, deltaY);
+        _isMoving = TryMove(context.Maze, deltaX, deltaY);
         context.Maze.TryEatCoin(X, Y);
+
+        if (_isMoving)
+        {
+            _movementAnimation.Update(deltaSeconds, CharacterSpriteFrames.PacmanMovement.Length, MovementFrameSeconds);
+        }
+        else
+        {
+            _idleAnimation.Update(deltaSeconds, CharacterSpriteFrames.PacmanIdle.Length, IdleFrameSeconds);
+        }
+    }
+
+    public override unsafe void Draw(Sdl sdl, Renderer* renderer, SpriteSheet? sprites)
+    {
+        if (sprites is null)
+        {
+            base.Draw(sdl, renderer, sprites);
+            return;
+        }
+
+        var frames = _isMoving ? CharacterSpriteFrames.PacmanMovement : CharacterSpriteFrames.PacmanIdle;
+        var animation = _isMoving ? _movementAnimation : _idleAnimation;
+        sprites.Draw(renderer, X, Y, frames[animation.CurrentFrame]);
+    }
+
+    public void ResetAnimation()
+    {
+        _isMoving = false;
+        _movementAnimation.Reset();
+        _idleAnimation.Reset();
     }
 }

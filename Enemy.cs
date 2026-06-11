@@ -5,10 +5,15 @@ namespace TheAdventure;
 public sealed class Enemy : CircleCharacter, IGameEntity
 {
     private const double DirectionChangeSeconds = 0.75;
+    private const double MovementFrameSeconds = 0.1;
+    private const double IdleFrameSeconds = 0.15;
 
     private int _directionX;
     private int _directionY;
     private double _directionTimer;
+    private bool _isMoving;
+    private readonly SpriteAnimation _movementAnimation = new();
+    private readonly SpriteAnimation _idleAnimation = new();
 
     public Enemy(int x, int y, int radius = DefaultRadius)
         : base(x, y, radius)
@@ -21,6 +26,9 @@ public sealed class Enemy : CircleCharacter, IGameEntity
         _directionX = 1;
         _directionY = 0;
         _directionTimer = DirectionChangeSeconds;
+        _isMoving = false;
+        _movementAnimation.Reset();
+        _idleAnimation.Reset();
     }
 
     protected override byte DrawColorR => 220;
@@ -44,7 +52,36 @@ public sealed class Enemy : CircleCharacter, IGameEntity
         }
 
         var step = MovementDelta(MoveSpeedPixelsPerSecond, deltaSeconds);
-        TryMove(context.Maze, _directionX * step, _directionY * step);
+        if (_directionX == 0 && _directionY == 0)
+        {
+            _isMoving = false;
+        }
+        else
+        {
+            _isMoving = TryMove(context.Maze, _directionX * step, _directionY * step);
+        }
+
+        if (_isMoving)
+        {
+            _movementAnimation.Update(deltaSeconds, CharacterSpriteFrames.EnemyMovement.Length, MovementFrameSeconds);
+        }
+        else
+        {
+            _idleAnimation.Update(deltaSeconds, CharacterSpriteFrames.EnemyIdle.Length, IdleFrameSeconds);
+        }
+    }
+
+    public override unsafe void Draw(Sdl sdl, Renderer* renderer, SpriteSheet? sprites)
+    {
+        if (sprites is null)
+        {
+            base.Draw(sdl, renderer, sprites);
+            return;
+        }
+
+        var frames = _isMoving ? CharacterSpriteFrames.EnemyMovement : CharacterSpriteFrames.EnemyIdle;
+        var animation = _isMoving ? _movementAnimation : _idleAnimation;
+        sprites.Draw(renderer, X, Y, frames[animation.CurrentFrame]);
     }
 
     private static bool CanMove(Maze maze, int x, int y, int directionX, int directionY, int radius)
