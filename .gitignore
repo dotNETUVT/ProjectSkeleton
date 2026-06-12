@@ -49,6 +49,7 @@ artifacts/
 
 # VS Code
 .vscode/
+.claude/
 
 *_i.c
 *_p.c
