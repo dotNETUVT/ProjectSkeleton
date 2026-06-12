@@ -16,6 +16,10 @@ Pick your character — **Dino** or **Cat** — then survive as long as possible
 
 ## Screenshots
 
+## Video Gameplay
+
+https://github.com/user-attachments/assets/dfda4964-721c-4e8b-a7ec-abf66d335617
+
 > _(add a screenshot or GIF of gameplay here)_
 
 ## Build & Run
