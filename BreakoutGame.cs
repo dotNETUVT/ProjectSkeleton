@@ -16,6 +16,15 @@ public sealed class BreakoutGame
     private const float BallSize = 14f;
     private const float BallSpeed = 390f;
 
+    private const int BrickRows = 5;
+    private const int BrickColumns = 8;
+    private const float BrickGap = 8f;
+    private const float BrickTop = 80f;
+    private const float BrickSideMargin = 48f;
+    private const float BrickHeight = 30f;
+
+    private readonly Brick[] _bricks = new Brick[BrickRows * BrickColumns];
+
     private RectF _paddle;
     private RectF _ball;
     private Vector2 _ballVelocity;
@@ -96,6 +105,7 @@ public sealed class BreakoutGame
 
         HandleWallCollisions();
         HandlePaddleCollision();
+        HandleBrickCollisions();
 
         if (_ball.Y > Height)
         {
@@ -106,8 +116,10 @@ public sealed class BreakoutGame
 
     public unsafe void Render(Sdl sdl, Renderer* renderer)
     {
-        sdl.SetRenderDrawColor(renderer, 12, 15, 28, 255);
+        SetColorForBackground(sdl, renderer);
         sdl.RenderClear(renderer);
+
+        DrawBricks(sdl, renderer);
 
         sdl.SetRenderDrawColor(renderer, 220, 235, 255, 255);
         FillRect(sdl, renderer, _paddle);
@@ -123,6 +135,7 @@ public sealed class BreakoutGame
         _state = BreakoutState.Ready;
         _mouseControlEnabled = false;
         ResetPaddleAndBall();
+        CreateBricks();
     }
 
     private void ResetPaddleAndBall()
@@ -132,8 +145,39 @@ public sealed class BreakoutGame
         _ballVelocity = new Vector2(0f, 0f);
     }
 
+    // AI-generated
+    private void CreateBricks()
+    {
+        var brickWidth = (Width - 2f * BrickSideMargin - (BrickColumns - 1) * BrickGap) / BrickColumns;
+
+        for (var row = 0; row < BrickRows; row++)
+        {
+            for (var column = 0; column < BrickColumns; column++)
+            {
+                var index = row * BrickColumns + column;
+                _bricks[index] = new Brick(
+                    new RectF(
+                        BrickSideMargin + column * (brickWidth + BrickGap),
+                        BrickTop + row * (BrickHeight + BrickGap),
+                        brickWidth,
+                        BrickHeight),
+                    true,
+                    (byte)(230 - row * 25),
+                    (byte)(80 + row * 28),
+                    (byte)(95 + column * 12));
+            }
+        }
+    }
+    // end AI-generated
+
     private void LaunchOrRestart()
     {
+        if (_state == BreakoutState.Won)
+        {
+            ResetGame();
+            return;
+        }
+
         if (_state == BreakoutState.Ready)
         {
             _state = BreakoutState.Playing;
@@ -191,7 +235,90 @@ public sealed class BreakoutGame
         _ballVelocity.X = hitPosition * BallSpeed * 0.9f;
         _ballVelocity.Y = -BallSpeed;
     }
+
+    private void HandleBrickCollisions()
+    {
+        for (var i = 0; i < _bricks.Length; i++)
+        {
+            var brick = _bricks[i];
+            if (!brick.Active || !_ball.Intersects(brick.Bounds))
+            {
+                continue;
+            }
+
+            brick.Active = false;
+            _bricks[i] = brick;
+
+            BounceBallFrom(brick.Bounds);
+
+            if (AllBricksCleared())
+            {
+                _state = BreakoutState.Won;
+            }
+
+            return;
+        }
+    }
+
+    private void BounceBallFrom(RectF brick)
+    {
+        var overlapLeft = _ball.Right - brick.X;
+        var overlapRight = brick.Right - _ball.X;
+        var overlapTop = _ball.Bottom - brick.Y;
+        var overlapBottom = brick.Bottom - _ball.Y;
+
+        var minHorizontal = Math.Min(overlapLeft, overlapRight);
+        var minVertical = Math.Min(overlapTop, overlapBottom);
+
+        if (minHorizontal < minVertical)
+        {
+            _ballVelocity.X = overlapLeft < overlapRight ? -Math.Abs(_ballVelocity.X) : Math.Abs(_ballVelocity.X);
+        }
+        else
+        {
+            _ballVelocity.Y = overlapTop < overlapBottom ? -Math.Abs(_ballVelocity.Y) : Math.Abs(_ballVelocity.Y);
+        }
+    }
     // end AI-generated
+
+    private bool AllBricksCleared()
+    {
+        foreach (var brick in _bricks)
+        {
+            if (brick.Active)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private unsafe void SetColorForBackground(Sdl sdl, Renderer* renderer)
+    {
+        if (_state == BreakoutState.Won)
+        {
+            sdl.SetRenderDrawColor(renderer, 18, 72, 42, 255);
+        }
+        else
+        {
+            sdl.SetRenderDrawColor(renderer, 12, 15, 28, 255);
+        }
+    }
+
+    private unsafe void DrawBricks(Sdl sdl, Renderer* renderer)
+    {
+        foreach (var brick in _bricks)
+        {
+            if (!brick.Active)
+            {
+                continue;
+            }
+
+            sdl.SetRenderDrawColor(renderer, brick.Red, brick.Green, brick.Blue, 255);
+            FillRect(sdl, renderer, brick.Bounds);
+        }
+    }
 
     private static bool IsDown(ReadOnlySpan<byte> keyboardState, KeyCode key)
     {
