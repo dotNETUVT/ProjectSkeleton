@@ -12,9 +12,9 @@ public class SdlContext : INativeContext
     public SdlContext()
     {
         string runtimesPath = Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!, "runtimes");
-
         string libraryName;
         string platform;
+
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
         {
             libraryName = "libSDL2-2.0.so";
@@ -49,7 +49,6 @@ public class SdlContext : INativeContext
             {
                 throw new PlatformNotSupportedException("ARM64 is not supported on Linux.");
             }
-
             _nativeLibrary = NativeLibrary.Load(Path.Combine(runtimesPath, platform + "-arm", "native", libraryName));
         }
         else
@@ -93,4 +92,3 @@ public class SdlContext : INativeContext
         ReleaseUnmanagedResources();
     }
 }
-

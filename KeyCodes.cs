@@ -56,7 +56,6 @@ public enum KeyCode : UInt16
     Comma = 54,
     Period = 55,
     Slash = 56,
-
     Capslock = 57,
     F1 = 58,
     F2 = 59,
@@ -119,7 +118,6 @@ public enum KeyCode : UInt16
     Execute = 116,
     Help = 117,
     Menu = 118,
-
     Select = 119,
     Stop = 120,
     Again = 121,
@@ -185,7 +183,6 @@ public enum KeyCode : UInt16
     KpPower = 195,
     KpPercent = 196,
     KpLess = 197,
-
     KpGreater = 198,
     KpAmpersand = 199,
     KpDblAmpersand = 200,
@@ -248,6 +245,5 @@ public enum KeyCode : UInt16
     App2 = 284,
     AudioRewind = 285,
     AudioFastForward = 286,
-
     Count = 512,
-};
+}
