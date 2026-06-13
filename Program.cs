@@ -1,5 +1,7 @@
-﻿using Silk.NET.Maths;
+﻿using Silk.NET.Core;
+using Silk.NET.Maths;
 using Silk.NET.SDL;
+using StbImageSharp;
 
 
 namespace TheAdventure;
@@ -26,7 +28,6 @@ public static class Program
         {
             throw new InvalidOperationException("Failed to initialize SDL.");
         }
-
         IntPtr window;
         int window_width = 800;
         int window_height = 800;
@@ -67,43 +68,286 @@ public static class Program
 
             throw new Exception("Failed to create renderer.");
         }
+        // AI-generated
+        StbImage.stbi_set_flip_vertically_on_load(0);
+        var backgroundImage = ImageResult.FromStream(
+            File.OpenRead("backgroundImage.png"), 
+            ColorComponents.RedGreenBlueAlpha
+        );
+        IntPtr backgroundTexture = IntPtr.Zero; 
+        
+        var hunterImage = ImageResult.FromStream(
+            File.OpenRead("hunterImage.png"), 
+            ColorComponents.RedGreenBlueAlpha
+        );
+        IntPtr hunterTexture = IntPtr.Zero; 
+        
+        var birdImage = ImageResult.FromStream(
+            File.OpenRead("birdImage.png"), 
+            ColorComponents.RedGreenBlueAlpha
+        );
+        IntPtr birdTexture = IntPtr.Zero; 
+        
+        var bulletImage = ImageResult.FromStream(
+            File.OpenRead("bulletImage.png"), 
+            ColorComponents.RedGreenBlueAlpha
+            );
+        IntPtr bulletTexture = IntPtr.Zero; 
+        
+        var gameOverImage = ImageResult.FromStream(
+            File.OpenRead("gameOverImage.png"), 
+            ColorComponents.RedGreenBlueAlpha
+        );
+        IntPtr gameOverTexture = IntPtr.Zero; 
+        
+        var wonImage = ImageResult.FromStream(
+            File.OpenRead("wonImage.png"), 
+            ColorComponents.RedGreenBlueAlpha
+        );
+        IntPtr wonTexture = IntPtr.Zero; 
+
+        unsafe
+        {
+            var r = (Renderer*)renderer; 
+
+            fixed (byte* ptr = backgroundImage.Data)
+            {
+                Surface* surface = sdl.CreateRGBSurfaceWithFormatFrom(
+                    ptr,
+                    backgroundImage.Width,
+                    backgroundImage.Height,
+                    32,
+                    backgroundImage.Width * 4,
+                    (uint)PixelFormatEnum.Rgba32
+                );
+
+                if (surface == null)
+                {
+                    Console.WriteLine("[DEBUG] EROARE! Nu s-a putut crea Surface-ul: " + sdl.GetErrorS());
+                }
+                else
+                {
+                    Console.WriteLine("[DEBUG] Surface creat cu succes.");
+            
+                    backgroundTexture = (IntPtr)sdl.CreateTextureFromSurface(r, surface); 
+            
+                    if (backgroundTexture == IntPtr.Zero)
+                    {
+                        Console.WriteLine("[DEBUG] EROARE! Nu s-a putut crea Textura: " + sdl.GetErrorS());
+                    }
+                    else
+                    {
+                        Console.WriteLine("[DEBUG] Textura a fost incarcata PERFECT pe placa video!");
+                    }
+
+                    sdl.FreeSurface(surface);
+                }
+            }
+            fixed (byte* ptr = hunterImage.Data)
+            {
+                Surface* surface2 = sdl.CreateRGBSurfaceWithFormatFrom(
+                    ptr,
+                    hunterImage.Width,
+                    hunterImage.Height,
+                    32,
+                    hunterImage.Width * 4,
+                    (uint)PixelFormatEnum.Rgba32
+                );
+
+                if (surface2 == null)
+                {
+                    Console.WriteLine("[DEBUG] EROARE! Nu s-a putut crea Surface-ul: " + sdl.GetErrorS());
+                }
+                else
+                {
+                    Console.WriteLine("[DEBUG] Surface creat cu succes.");
+            
+                    hunterTexture = (IntPtr)sdl.CreateTextureFromSurface(r, surface2); 
+            
+                    if (hunterTexture == IntPtr.Zero)
+                    {
+                        Console.WriteLine("[DEBUG] EROARE! Nu s-a putut crea Textura: " + sdl.GetErrorS());
+                    }
+                    else
+                    {
+                        Console.WriteLine("[DEBUG] Textura a fost incarcata PERFECT pe placa video!");
+                    }
+
+                    sdl.FreeSurface(surface2);
+                }
+            }
+            fixed (byte* ptr = birdImage.Data)
+            {
+                Surface* surface3 = sdl.CreateRGBSurfaceWithFormatFrom(
+                    ptr,
+                    birdImage.Width,
+                    birdImage.Height,
+                    32,
+                    birdImage.Width * 4,
+                    (uint)PixelFormatEnum.Rgba32
+                );
+
+                if (surface3 == null)
+                {
+                    Console.WriteLine("[DEBUG] EROARE! Nu s-a putut crea Surface-ul: " + sdl.GetErrorS());
+                }
+                else
+                {
+                    Console.WriteLine("[DEBUG] Surface creat cu succes.");
+            
+                    birdTexture = (IntPtr)sdl.CreateTextureFromSurface(r, surface3); 
+            
+                    if (birdTexture == IntPtr.Zero)
+                    {
+                        Console.WriteLine("[DEBUG] EROARE! Nu s-a putut crea Textura: " + sdl.GetErrorS());
+                    }
+                    else
+                    {
+                        Console.WriteLine("[DEBUG] Textura a fost incarcata PERFECT pe placa video!");
+                    }
+
+                    sdl.FreeSurface(surface3);
+                }
+            }
+            fixed (byte* ptr = bulletImage.Data)
+            {
+                Surface* surface4 = sdl.CreateRGBSurfaceWithFormatFrom(
+                    ptr,
+                    bulletImage.Width,
+                    bulletImage.Height,
+                    32,
+                    bulletImage.Width * 4,
+                    (uint)PixelFormatEnum.Rgba32
+                );
+
+                if (surface4 == null)
+                {
+                    Console.WriteLine("[DEBUG] EROARE! Nu s-a putut crea Surface-ul: " + sdl.GetErrorS());
+                }
+                else
+                {
+                    Console.WriteLine("[DEBUG] Surface creat cu succes.");
+            
+                    bulletTexture = (IntPtr)sdl.CreateTextureFromSurface(r, surface4); 
+            
+                    if (bulletTexture == IntPtr.Zero)
+                    {
+                        Console.WriteLine("[DEBUG] EROARE! Nu s-a putut crea Textura: " + sdl.GetErrorS());
+                    }
+                    else
+                    {
+                        Console.WriteLine("[DEBUG] Textura a fost incarcata PERFECT pe placa video!");
+                    }
+
+                    sdl.FreeSurface(surface4);
+                }
+            }
+            fixed (byte* ptr = gameOverImage.Data)
+            {
+                Surface* surface5 = sdl.CreateRGBSurfaceWithFormatFrom(
+                    ptr,
+                    gameOverImage.Width,
+                    gameOverImage.Height,
+                    32,
+                    gameOverImage.Width * 4,
+                    (uint)PixelFormatEnum.Rgba32
+                );
+
+                if (surface5 == null)
+                {
+                    Console.WriteLine("[DEBUG] EROARE! Nu s-a putut crea Surface-ul: " + sdl.GetErrorS());
+                }
+                else
+                {
+                    Console.WriteLine("[DEBUG] Surface creat cu succes.");
+            
+                    gameOverTexture = (IntPtr)sdl.CreateTextureFromSurface(r, surface5); 
+            
+                    if (gameOverTexture == IntPtr.Zero)
+                    {
+                        Console.WriteLine("[DEBUG] EROARE! Nu s-a putut crea Textura: " + sdl.GetErrorS());
+                    }
+                    else
+                    {
+                        Console.WriteLine("[DEBUG] Textura a fost incarcata PERFECT pe placa video!");
+                    }
+
+                    sdl.FreeSurface(surface5);
+                }
+            }
+            fixed (byte* ptr = wonImage.Data)
+            {
+                Surface* surface6 = sdl.CreateRGBSurfaceWithFormatFrom(
+                    ptr,
+                    wonImage.Width,
+                    wonImage.Height,
+                    32,
+                    wonImage.Width * 4,
+                    (uint)PixelFormatEnum.Rgba32
+                );
+
+                if (surface6 == null)
+                {
+                    Console.WriteLine("[DEBUG] EROARE! Nu s-a putut crea Surface-ul: " + sdl.GetErrorS());
+                }
+                else
+                {
+                    Console.WriteLine("[DEBUG] Surface creat cu succes.");
+            
+                    wonTexture = (IntPtr)sdl.CreateTextureFromSurface(r, surface6); 
+            
+                    if (wonTexture == IntPtr.Zero)
+                    {
+                        Console.WriteLine("[DEBUG] EROARE! Nu s-a putut crea Textura: " + sdl.GetErrorS());
+                    }
+                    else
+                    {
+                        Console.WriteLine("[DEBUG] Textura a fost incarcata PERFECT pe placa video!");
+                    }
+
+                    sdl.FreeSurface(surface6);
+                }
+            }
+        }
+        // end AI-generated
+        
         
         bool quit = false;
         bool pastQuitKeyReleased = false;
 
         /*Projectiles functionality variables*/
-        List<Silk.NET.Maths.Rectangle<int>> projectilesLst = new List<Silk.NET.Maths.Rectangle<int>>();
+        List<Projectil> projectilesLst = new List<Projectil>();
+        int projectilesCounter = 7;
+        int projectilesFiredCounter = 0;
+        int projectilesThatHitBirds = 0;
         Vector2D<int> translateProjectil = new Vector2D<int>(0, -5);
         int enterPressedCounter = 0;
         bool pastEnterReleased = false;
         
-        /*Rectangle functionality variables*/
-        Silk.NET.Maths.Rectangle<int> rect = new Rectangle<int>(0,500,200,50);
+        /*Hunter functionality variables*/
+        Silk.NET.Maths.Rectangle<int> hunter = new Rectangle<int>(0,1265,200,200);
         Vector2D<int> translateRectPositive = new Vector2D<int>(5,0);
         Vector2D<int> translateRectNegative = new Vector2D<int>(-5,0);
         bool reverse = false;
+        bool hasWon = false;
+        bool gameOver = false;
         
         Random rnd = new Random();
-        List<Silk.NET.Maths.Rectangle<int>> birdsLstRectangles = new List<Silk.NET.Maths.Rectangle<int>>();
-        List<Silk.NET.Maths.Rectangle<int>> birdsLstSquares = new List<Silk.NET.Maths.Rectangle<int>>();
-        Silk.NET.Maths.Rectangle<int> newBirdRect;
-        Silk.NET.Maths.Rectangle<int> newBirdSquare;
+        List<Bird> birdsLstRectangles = new List<Bird>();
         int birdsCounter = 7;
-        int min = 1;
+        
+        int min = 50;
         int max = 200;
-        bool[] birdsHitArray= new bool[birdsCounter];
-        int birdsHitCounter = 0;
         
         /*Create random positions for the birds (without collisions)*/
         for (int i = 1; i <= birdsCounter; i++)
         {
+            Bird newBird = new Bird();
             int Xposition = rnd.Next(min,i*max);
-            min = i * max + 20;
-            int Yposition = rnd.Next(20,400);
-            newBirdRect = new Rectangle<int>(Xposition,Yposition,60,7);
-            newBirdSquare = new Rectangle<int>(Xposition + 26,Yposition + 5,7,7);
-            birdsLstRectangles.Add(newBirdRect);
-            birdsLstSquares.Add(newBirdSquare);
+            min = i * max + 40;
+            int Yposition = rnd.Next(200,1000);
+            newBird.setShape(new Rectangle<int>(Xposition,Yposition,100,100));
+            birdsLstRectangles.Add(newBird);
         }
         
         while (!quit)
@@ -199,15 +443,52 @@ public static class Program
                 
                 sdl.SetRenderDrawColor(r, 0, 0, 0, 0);
                 
+                if (backgroundTexture != IntPtr.Zero)
+                {
+                    var t = (Texture*)backgroundTexture;
+                    sdl.SetTextureBlendMode(t, BlendMode.None);
+                    sdl.RenderCopy(r, t, null, null);
+                }
+                
+                if (hunterTexture != IntPtr.Zero)
+                {
+                    var t2 = (Texture*)hunterTexture;
+                    sdl.SetTextureBlendMode(t2, BlendMode.Blend);
+                    if (reverse)
+                    {
+                        sdl.RenderCopyEx(
+                            r,                      // Your renderer
+                            t2,               // The texture you want to draw
+                            null,                   // Source rectangle (null = entire image)
+                            &hunter,            // Destination rectangle on the screen
+                            0.0,                    // Rotation angle in degrees (0 = no rotation)
+                            null,                   // Center of rotation (null = center of the image)
+                            RendererFlip.Horizontal // THIS FLIPS THE IMAGE HORIZONTALLY!
+                        );
+                    }
+                    else
+                    {
+                        sdl.RenderCopyEx(
+                            r,
+                            t2,
+                            null,
+                            &hunter,
+                            0.0,
+                            null,
+                            RendererFlip.None
+                        );
+                    }
+                }
                 //birds
                 for (int i = 0; i < birdsLstRectangles.Count; i++)
                 {
-                    Silk.NET.Maths.Rectangle<int> birdRect =  birdsLstRectangles[i];
-                    Silk.NET.Maths.Rectangle<int> birdSquare =  birdsLstSquares[i];
-                    sdl.RenderFillRect(r,&birdRect);
-                    sdl.RenderDrawRect(r,&birdRect);
-                    sdl.RenderFillRect(r,&birdSquare);
-                    sdl.RenderDrawRect(r,&birdSquare);
+                    Silk.NET.Maths.Rectangle<int> birdRect =  birdsLstRectangles[i].getShape();
+                    if (birdTexture != IntPtr.Zero)
+                    {
+                        var t3 = (Texture*)birdTexture;
+                        sdl.SetTextureBlendMode(t3, BlendMode.Blend);
+                        sdl.RenderCopy(r, t3, null, &birdRect);
+                    }
                 }
                 
                 /*When Enter is pressed, it will create a new projectil from the current position of the rectangle*/
@@ -215,84 +496,123 @@ public static class Program
                 /*Remark: To detect the pressing of Enter, because we are dealing with frames,
                  it will enter the condition only when Enter is pressed in the current frame, 
                  and it is not pressed in the previous frame*/
-                if (keyboardState[(byte)KeyCode.Return] > 0 && pastEnterReleased && projectilesLst.Count < 7)
+                if (keyboardState[(byte)KeyCode.Return] > 0 && pastEnterReleased && projectilesFiredCounter < projectilesCounter && gameOver == false)
                 {
                     enterPressedCounter++;
-                    
-                    Silk.NET.Maths.Rectangle<int> newProjectil =
-                        new Silk.NET.Maths.Rectangle<int>(rect.Origin.X + 100, 500, 25, 25);
+
+                    Projectil newProjectil = new Projectil();
+                    newProjectil.setShape(new Silk.NET.Maths.Rectangle<int>(hunter.Origin.X + 100, hunter.Origin.Y, 80, 80));
                     projectilesLst.Add(newProjectil);
+                    projectilesFiredCounter++;
                 }
 
                 /*As long as it has not reached the -25 point on Y axis, the rectangle will keep be translated to that position*/
                 for (int i = 0; i < projectilesLst.Count; i++)
-                {
-                    Silk.NET.Maths.Rectangle<int> rect1;
-                    if (projectilesLst[i].Origin.Y != -25) // -25 in order to not see the square
-                    {
-                        for (int j = 0; j < birdsLstRectangles.Count; j++)
+                { 
+                    for (int j = 0; j < birdsLstRectangles.Count; j++)
+                    { 
+                        if (birdsLstRectangles[j].getShape().Contains(projectilesLst[i].getShape().Origin) ||
+                          birdsLstRectangles[j].getShape().Contains(projectilesLst[i].getShape().Max))
                         {
-                            if (birdsLstRectangles[j].Contains(projectilesLst[i].Origin) ||
-                                birdsLstSquares[j].Contains(projectilesLst[i].Origin) || 
-                                birdsLstRectangles[j].Contains(projectilesLst[i].Max) ||
-                                birdsLstSquares[j].Contains(projectilesLst[i].Max))
-                            {
-                                Console.WriteLine("Projectil hit the bird");
-                                //birdsLstRectangles.Remove(birdsLstRectangles[j]);
-                                //birdsLstSquares.Remove(birdsLstSquares[j]);
-                                //projectilesLst.Remove(projectilesLst[i]);
-                                sdl.SetRenderDrawColor(r, 255, 255, 255, 255);
-                                sdl.RenderFillRect(r,&rect1);
-                                sdl.RenderDrawRect(r,&rect1);
-                                birdsHitArray[j] =  true;
-                            }
+                            Console.WriteLine("Bird was hit! " + i + " " + j);
+                            projectilesLst[i].setHitBird(true);
+                            birdsLstRectangles[j].setisDead(true);
                         }
-                        /*Fac pasarile albe pana se termina for-ul exterior si dupa le sterg pe cele care au fost atinse*/
-                        for (int z = 0; z < birdsHitArray.Length; z++)
+                    }
+                }
+
+                for (int i = projectilesLst.Count - 1; i >= 0; i--)
+                {
+                    if (projectilesLst[i].getHitBird())
+                    {
+                        projectilesLst.RemoveAt(i);
+                        continue;
+                    }
+
+                    if (projectilesLst[i].getShape().Origin.Y == -25)
+                    {
+                        gameOver = true;
+                        projectilesLst.RemoveAt(i);
+                    }
+                }
+                
+                for (int j = birdsLstRectangles.Count - 1; j >= 0; j--)
+                {
+                    if (birdsLstRectangles[j].getisDead())
+                    {
+                        birdsLstRectangles.RemoveAt(j);
+                    }
+                }
+                
+
+                for (int i = 0; i < projectilesLst.Count; i++)
+                {
+                    if (projectilesLst[i].getShape().Origin.Y != -25)
+                    {
+                        // -25 and not 0, in order to not see the square on the screen
+                        Silk.NET.Maths.Rectangle<int> bullet;
+                        projectilesLst[i].setShape(projectilesLst[i].getShape().GetTranslated(translateProjectil));
+                        bullet = projectilesLst[i].getShape();
+                        if (bulletTexture != IntPtr.Zero)
                         {
-                            if (birdsHitArray[z])
-                            {
-                                sdl.SetRenderDrawColor(r, 255, 255, 255, 255);
-                                sdl.RenderFillRect(r,&rect1);
-                                sdl.RenderDrawRect(r,&rect1);
-                            }
-                            else
-                            {
-                                projectilesLst[i] = projectilesLst[i].GetTranslated(translateProjectil);
-                                                    rect1 =  projectilesLst[i];
-                    
-                    sdl.RenderFillRect(r,&rect1);
-                    sdl.RenderDrawRect(r,&rect1);
-                            }
+                            var t4 = (Texture*)bulletTexture;
+                            sdl.SetTextureBlendMode(t4, BlendMode.Blend);
+                            sdl.RenderCopy(r, t4, null, &bullet);
                         }
                     }
                 }
                 
+                //Show the current number of birds and bullets left
+                string title = $"The Adventure | Birds: {birdsLstRectangles.Count} | Bullets left: {birdsCounter - projectilesFiredCounter}";
+                sdl.SetWindowTitle((Window*)window, title);
+
+                
+                Silk.NET.Maths.Rectangle<int> gameOverMessageRect =
+                    new Silk.NET.Maths.Rectangle<int>(280, 200, 1000, 1000);
+                Silk.NET.Maths.Rectangle<int> wonMessageRect =
+                    new Silk.NET.Maths.Rectangle<int>(280, 200, 1000, 1000);
+                
+                if (gameOver && gameOverTexture != IntPtr.Zero)
+                {
+                    Console.WriteLine("Game Over!");
+                    var t5 = (Texture*)gameOverTexture;
+                    sdl.SetTextureBlendMode(t5, BlendMode.Blend);
+                    sdl.RenderCopy(r, t5, null, &gameOverMessageRect);
+                }
+                
+                
+                if(birdsLstRectangles.Count == 0 && projectilesLst.Count == 0)
+                {
+                    hasWon = true;
+                    Console.WriteLine("You won!");
+                    var t6 = (Texture*)wonTexture;
+                    sdl.SetTextureBlendMode(t6, BlendMode.Blend);
+                    sdl.RenderCopy(r, t6, null, &wonMessageRect);
+                }
+                
                 /*Remark: Window width and height are 800, but because of the High-DPI Display Effect,
                  the OS doubled the size, to 1600 physical pixels, to see it better*/
-                if (rect.Origin.X == 1400)
+                if (hunter.Origin.X == 1400 && (hasWon == false || gameOver == false))
                 {
                     reverse = true;
                 }
                 
-                if (rect.Origin.X == 0)
+                if (hunter.Origin.X == 0 && (hasWon == false || gameOver == false))
                 {
                     reverse = false;
                 }
                 
                 /*The rectangle moves in between the edges of the screen.*/
-                if (rect.Origin.X != 1400 && !reverse)
+                
+                if (hunter.Origin.X != 1400 && !reverse && hasWon == false && gameOver == false)
                 {
-                    rect = rect.GetTranslated(translateRectPositive);
+                    hunter = hunter.GetTranslated(translateRectPositive);
                 }
 
-                if (rect.Origin.X != 0 && reverse)
+                if (hunter.Origin.X != 0 && reverse && hasWon == false && gameOver == false)
                 {
-                    rect = rect.GetTranslated(translateRectNegative);
+                    hunter = hunter.GetTranslated(translateRectNegative);
                 }
-                
-                sdl.RenderFillRect(r,&rect);
-                sdl.RenderDrawRect(r,&rect);
                 
                 sdl.RenderPresent(r);
             }
@@ -321,11 +641,19 @@ public static class Program
             {
                 pastQuitKeyReleased = false;
             }
+            
             ++framesRenderedCounter;
+            
         }
 
         unsafe
         {
+            if (backgroundTexture != IntPtr.Zero) sdl.DestroyTexture((Texture*)backgroundTexture);
+            if (hunterTexture != IntPtr.Zero) sdl.DestroyTexture((Texture*)hunterTexture);
+            if (bulletTexture != IntPtr.Zero) sdl.DestroyTexture((Texture*)bulletTexture);
+            if (gameOverTexture != IntPtr.Zero) sdl.DestroyTexture((Texture*)gameOverTexture);
+            if (wonTexture != IntPtr.Zero) sdl.DestroyTexture((Texture*)wonTexture);
+            
             sdl.DestroyWindow((Window*)window);
         }
 
