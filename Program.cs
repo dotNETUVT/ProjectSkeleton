@@ -1,80 +1,104 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using Silk.NET.SDL;
 
 namespace TheAdventure;
 
 public static class Program
 {
+    // Synchronous Main so every SDL call stays on the same thread.
+    // High-score loading is still async inside HighScoreManager — we only block
+    // here for that one fast file read before the loop starts.
     public static void Main()
     {
         var sdl = new Sdl(new SdlContext());
 
-        UInt64 framesRenderedCounter = 0;
-        var timer = new Stopwatch();
-
-        ReadOnlySpan<byte> keyboardState;
-        unsafe
-        {
-            keyboardState = new(sdl.GetKeyboardState(null), (int)KeyCode.Count);
-        }
-
-        Span<byte> mouseButtonStates = stackalloc byte[(int)MouseButton.Count];
-
-        var ev = new Event();
-
-        var sdlInitResult = sdl.Init(Sdl.InitVideo | Sdl.InitAudio | Sdl.InitEvents | Sdl.InitTimer | Sdl.InitGamecontroller |
-                                     Sdl.InitJoystick);
+        int sdlInitResult = sdl.Init(Sdl.InitVideo | Sdl.InitEvents | Sdl.InitTimer);
         if (sdlInitResult < 0)
-        {
-            throw new InvalidOperationException("Failed to initialize SDL.");
-        }
+            throw new GameException("Failed to initialise SDL.");
 
-        IntPtr window;
+        const int WindowWidth  = 800;
+        const int WindowHeight = 640;  // 16 rows * 40 px
+
+        IntPtr windowPtr;
         unsafe
         {
-            window = (IntPtr)sdl.CreateWindow(
-                "The Adventure", Sdl.WindowposUndefined, Sdl.WindowposUndefined, 800, 800,
-                (uint)WindowFlags.Resizable | (uint)WindowFlags.AllowHighdpi
-            );
+            windowPtr = (IntPtr)sdl.CreateWindow(
+                "Snake",
+                Sdl.WindowposUndefined, Sdl.WindowposUndefined,
+                WindowWidth, WindowHeight,
+                (uint)WindowFlags.Resizable | (uint)WindowFlags.AllowHighdpi);
 
-            if (window == IntPtr.Zero)
+            if (windowPtr == IntPtr.Zero)
+                throw new GameException("Failed to create window.");
+        }
+
+        IntPtr rendererPtr;
+        unsafe
+        {
+            rendererPtr = (IntPtr)sdl.CreateRenderer(
+                (Window*)windowPtr, -1,
+                (uint)RendererFlags.Accelerated);
+
+            if (rendererPtr == IntPtr.Zero)
+                throw new GameException("Failed to create renderer.");
+
+            sdl.RenderSetVSync((Renderer*)rendererPtr, 1);
+        }
+
+        int highScore;
+        {
+            using var tempManager = new HighScoreManager("highscore.json");
+            highScore = tempManager.LoadHighScoreAsync().GetAwaiter().GetResult();
+        }
+
+        using var sdlRenderer = new SdlRenderer(sdl, rendererPtr, windowPtr, WindowWidth, WindowHeight);
+
+        // Show registration screen; loop handles Home→re-register and Restart→same profile
+        var regScreen = new RegistrationScreen(sdl, sdlRenderer);
+        PlayerProfile? profile = regScreen.Run();
+
+        while (profile is not null)
+        {
+            GameResult result = RunGameLoop(sdl, sdlRenderer, highScore, profile);
+
+            if (result == GameResult.Home)
             {
-                var ex = sdl.GetErrorAsException();
-                if (ex != null)
-                {
-                    throw ex;
-                }
-
-                throw new Exception("Failed to create window.");
+                // Back to registration
+                profile = regScreen.Run();
+            }
+            else if (result == GameResult.Restart)
+            {
+                // Same profile, play again
+            }
+            else
+            {
+                // Window was closed
+                break;
             }
         }
 
-        IntPtr renderer;
         unsafe
         {
-            renderer = (IntPtr)sdl.CreateRenderer((Window*)window, -1, (uint)RendererFlags.Accelerated);
-            sdl.RenderSetVSync((Renderer*)renderer, 1);
+            sdl.DestroyRenderer((Renderer*)rendererPtr);
+            sdl.DestroyWindow((Window*)windowPtr);
         }
+        sdl.Quit();
+    }
 
-        if (renderer == IntPtr.Zero)
-        {
-            var ex = sdl.GetErrorAsException();
-            if (ex != null)
-            {
-                throw ex;
-            }
+    private static GameResult RunGameLoop(Sdl sdl, SdlRenderer sdlRenderer,
+                                          int highScore, PlayerProfile profile)
+    {
+        using var game  = new Game(sdlRenderer, highScore, profile);
+        var       timer = new Stopwatch();
+        timer.Start();
 
-            throw new Exception("Failed to create renderer.");
-        }
-
-        var startX = 100;
-        var startY = 100;
-        var endX = 200;
-        var endY = 200;
-
+        var  ev   = new Event();
         bool quit = false;
+
         while (!quit)
         {
+            Direction? inputDirection = null;
+
             while (sdl.PollEvent(ref ev) != 0)
             {
                 if (ev.Type == (uint)EventType.Quit)
@@ -83,154 +107,42 @@ public static class Program
                     break;
                 }
 
-                switch (ev.Type)
+                if (ev.Type == (uint)EventType.Keydown)
                 {
-                    case (uint)EventType.Windowevent:
+                    var key = (KeyCode)ev.Key.Keysym.Scancode;
+
+                    inputDirection = key switch
                     {
-                        switch (ev.Window.Event)
-                        {
-                            case (byte)WindowEventID.Shown:
-                            case (byte)WindowEventID.Exposed:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.Hidden:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.Moved:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.SizeChanged:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.Minimized:
-                            case (byte)WindowEventID.Maximized:
-                            case (byte)WindowEventID.Restored:
-                                break;
-                            case (byte)WindowEventID.Enter:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.Leave:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.FocusGained:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.FocusLost:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.Close:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.TakeFocus:
-                            {
-                                unsafe
-                                {
-                                    sdl.SetWindowInputFocus(sdl.GetWindowFromID(ev.Window.WindowID));
-                                }
+                        KeyCode.Up    or KeyCode.W => Direction.Up,
+                        KeyCode.Down  or KeyCode.S => Direction.Down,
+                        KeyCode.Left  or KeyCode.A => Direction.Left,
+                        KeyCode.Right or KeyCode.D => Direction.Right,
+                        _                          => inputDirection
+                    };
 
-                                break;
-                            }
-                        }
+                    if (key == KeyCode.Escape)
+                        quit = true;
+                }
 
-                        break;
-                    }
+                if (ev.Type == (uint)EventType.Mousebuttondown)
+                {
+                    int mx = ev.Button.X;
+                    int my = ev.Button.Y;
+                    game.HandleMouseClick(mx, my);
 
-                    case (uint)EventType.Fingermotion:
-                    {
-                        break;
-                    }
-
-                    case (uint)EventType.Mousemotion:
-                    {
-                        if (keyboardState[(byte)KeyCode.LShift] > 0)
-                        {
-                            endX = ev.Motion.X;
-                            endY = ev.Motion.Y;
-                        }
-                        else
-                        {
-                            startX = ev.Motion.X;
-                            startY = ev.Motion.Y;
-                        }
-
-                        break;
-                    }
-
-                    case (uint)EventType.Fingerdown:
-                    {
-                        mouseButtonStates[(byte)MouseButton.Primary] = 1;
-                        break;
-                    }
-                    case (uint)EventType.Mousebuttondown:
-                    {
-                        mouseButtonStates[ev.Button.Button] = 1;
-                        break;
-                    }
-
-                    case (uint)EventType.Fingerup:
-                    {
-                        mouseButtonStates[(byte)MouseButton.Primary] = 0;
-                        break;
-                    }
-
-                    case (uint)EventType.Mousebuttonup:
-                    {
-                        mouseButtonStates[ev.Button.Button] = 0;
-                        break;
-                    }
-
-                    case (uint)EventType.Mousewheel:
-                    {
-                        break;
-                    }
-
-                    case (uint)EventType.Keyup:
-                    {
-                        break;
-                    }
-
-                    case (uint)EventType.Keydown:
-                    {
-                        Console.WriteLine($"Key down: {(KeyCode)ev.Key.Keysym.Scancode}");
-                        break;
-                    }
+                    if (game.Result != GameResult.None)
+                        return game.Result;
                 }
             }
 
-            var elapsed = timer.Elapsed;
+            TimeSpan elapsed = timer.Elapsed;
             timer.Restart();
 
-            // game.render(renderer, RenderEvent{ elapsed, framesRenderedCounter++ });
-            unsafe
-            {
-                var r = (Renderer *)renderer;
-
-                sdl.SetRenderDrawColor(r, 255, 255, 255, 255);
-                sdl.RenderClear(r);
-
-                sdl.SetRenderDrawColor(r, 255, 0, 0, 255);
-                sdl.RenderDrawLine(r, startX, startY, endX, endY);
-
-                sdl.RenderPresent(r);
-            }
-
-            ++framesRenderedCounter;
+            game.HandleInput(inputDirection);
+            game.Update(elapsed);
+            game.Render();
         }
 
-        unsafe
-        {
-            sdl.DestroyWindow((Window*)window);
-        }
-
-        sdl.Quit();
+        return GameResult.None;
     }
 }
