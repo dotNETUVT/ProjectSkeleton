@@ -1,0 +1,19 @@
+{
+  "Balance": 1000,
+  "TotalWinnings": 0,
+  "GamesPlayed": 0,
+  "GamesWon": 0,
+  "HandsPlayed": 0,
+  "HandsWon": 0,
+  "HandsLost": 0,
+  "HandsPush": 0,
+  "PowerupsUsed": 0,
+  "CurrentLevel": 0,
+  "OpponentBalance": 1500,
+  "IsCampaignMode": true,
+  "MaxBalanceDuringSession": 1000,
+  "CampaignLevelsCompleted": 0,
+  "CampaignStartTime": "2026-06-13T12:55:11.8930312+03:00",
+  "CampaignEndTime": null,
+  "IsMuted": false
+}
