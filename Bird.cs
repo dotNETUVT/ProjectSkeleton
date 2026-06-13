@@ -1,29 +1,26 @@
 namespace TheAdventure;
-
+using Silk.NET.Maths;
 public class Bird
 {
-    private Silk.NET.Maths.Rectangle<int> shape;
-    private bool isDead = false;
-    public Bird()
-    { 
-    }
+    private Rectangle<int> _shape;
+    private bool _isDead;
 
-    public Silk.NET.Maths.Rectangle<int> getShape()
+    public Rectangle<int> GetShape()
     {
-        return this.shape;
+        return this._shape;
     }
     
-    public bool getisDead()
+    public bool GetisDead()
     {
-        return this.isDead;
+        return this._isDead;
     }
 
-    public void setShape(Silk.NET.Maths.Rectangle<int> shape)
+    public void SetShape(Rectangle<int> shape)
     {
-        this.shape = shape;
+        this._shape = shape;
     }
-    public void setisDead(bool hit)
+    public void SetisDead(bool hit)
     {
-        this.isDead = hit;
+        this._isDead = hit;
     }
 }
