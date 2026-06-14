@@ -1,4 +1,4 @@
-namespace TheAdventure;
+namespace HarvestRush;
 
 public enum MouseButton : byte
 {

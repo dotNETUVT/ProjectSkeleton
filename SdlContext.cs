@@ -3,7 +3,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using Silk.NET.Core.Contexts;
 
-namespace TheAdventure;
+namespace HarvestRush;
 
 public class SdlContext : INativeContext
 {
