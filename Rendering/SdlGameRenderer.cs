@@ -1,4 +1,5 @@
 using Silk.NET.SDL;
+using Silk.NET.Maths;
 using TheAdventure.Game;
 using TheAdventure.World;
 
@@ -72,28 +73,21 @@ public sealed unsafe class SdlGameRenderer
     }
 
     private static void DrawCell(
-        Sdl sdl,
-        Renderer* renderer,
-        Position position,
-        int cellSize,
-        byte red,
-        byte green,
-        byte blue)
+    Sdl sdl,
+    Renderer* renderer,
+    Position position,
+    int cellSize,
+    byte red,
+    byte green,
+    byte blue)
     {
-        var left = position.X * cellSize;
-        var top = position.Y * cellSize;
-        var right = left + cellSize - 2;
-        var bottom = top + cellSize - 2;
-
+        var dreptunghi = new Rectangle<int>(
+            position.X * cellSize + 1,
+            position.Y * cellSize + 1,
+            cellSize - 2,
+            cellSize - 2);
 
         sdl.SetRenderDrawColor(renderer, red, green, blue, 255);
-
-        for (var y = top; y < bottom; y++)
-        {
-            for (var x = left; x < right; x++)
-            {
-                sdl.RenderDrawLine(renderer, x, y, x, y);
-            }
-        }
+        sdl.RenderFillRect(renderer, ref dreptunghi);
     }
 }

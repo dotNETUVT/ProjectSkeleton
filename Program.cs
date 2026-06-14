@@ -1,14 +1,16 @@
-﻿using Silk.NET.SDL;
+﻿// AI-generated - optimizare
+
+using Silk.NET.SDL;
 using TheAdventure.Game;
+using TheAdventure.Persistence;
 using TheAdventure.Rendering;
 using TheAdventure.World;
-using TheAdventure.Persistence;
 
 namespace TheAdventure;
 
 public static class Program
 {
-    public static async Task Main()
+    public static void Main()
     {
         var sdl = new Sdl(new SdlContext());
 
@@ -57,9 +59,7 @@ public static class Program
             renderer = (IntPtr)sdl.CreateRenderer(
                 (Window*)window,
                 -1,
-                (uint)RendererFlags.Accelerated);
-
-            sdl.RenderSetVSync((Renderer*)renderer, 1);
+                0);
         }
 
         if (renderer == IntPtr.Zero)
@@ -76,10 +76,12 @@ public static class Program
 
         var game = GameState.CreateDefault();
         var gameRenderer = new SdlGameRenderer();
+
         var caleScorMaxim = Path.Combine(Environment.CurrentDirectory, "highscore.json");
         var highScoreService = new HighScoreService(caleScorMaxim);
-        var highScore = await highScoreService.LoadHighScoreAsync();
+        var highScore = highScoreService.LoadHighScoreAsync().GetAwaiter().GetResult();
         var highScoreSaved = false;
+
         var ev = new Event();
         var quit = false;
         var pendingDirection = Direction.None;
@@ -125,7 +127,7 @@ public static class Program
                     game.Status is GameStatus.Won or GameStatus.Lost &&
                     game.Player.Score > highScore)
                 {
-                    await highScoreService.SaveHighScoreAsync(game.Player.Score);
+                    highScoreService.SaveHighScoreAsync(game.Player.Score).GetAwaiter().GetResult();
                     highScore = game.Player.Score;
                     highScoreSaved = true;
                 }
@@ -136,6 +138,8 @@ public static class Program
                 sdl.SetWindowTitle((Window*)window, BuildWindowTitle(game, highScore));
                 gameRenderer.Render(sdl, (Renderer*)renderer, game);
             }
+
+            sdl.Delay(16);
         }
 
         unsafe
@@ -172,3 +176,5 @@ public static class Program
         return $"Treasure Escape | Score: {game.Player.Score} | Treasures: {game.CollectedTreasures}/{game.RequiredTreasures} | High Score: {highScore} | {statusText}";
     }
 }
+
+// end AI-generated
