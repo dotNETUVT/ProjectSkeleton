@@ -1,6 +1,6 @@
 using System;
-using Silk.NET.SDL;
 using Silk.NET.Maths;
+using Silk.NET.SDL;
 
 namespace TheAdventure;
 
@@ -13,10 +13,14 @@ public unsafe class AMAFGame
 
     private Document _cerereTip;
 
+    private bool _isDragging = false;
+    private int _dragOffsetX = 0;
+    private int _dragOffsetY = 0;
+
     public AMAFGame()
     {
         _sdl = new Sdl(new SdlContext());
-        _cerereTip = new Document(300, 250, 200, 300, 255, 255, 255);
+        _cerereTip = new Document(300, 250, 200, 300, 255, 255, 255); 
     }
 
     public void Run()
@@ -32,9 +36,9 @@ public unsafe class AMAFGame
             throw new InvalidOperationException("Failed to initialize SDL.");
 
         _window = (Window*)_sdl.CreateWindow(
-            "AMAF: Simulator",
-            Sdl.WindowposUndefined, Sdl.WindowposUndefined,
-            800, 800,
+            "AMAF: Simulator", 
+            Sdl.WindowposUndefined, Sdl.WindowposUndefined, 
+            800, 800, 
             (uint)WindowFlags.Shown
         );
 
@@ -52,9 +56,41 @@ public unsafe class AMAFGame
         {
             while (_sdl.PollEvent(ref ev) != 0)
             {
-                if (ev.Type == (uint)EventType.Quit)
+                switch ((EventType)ev.Type)
                 {
-                    _quit = true;
+                    case EventType.Quit:
+                        _quit = true;
+                        break;
+
+                    case EventType.Mousebuttondown:
+                        if (ev.Button.Button == 1)
+                        {
+                            int mouseX = ev.Button.X;
+                            int mouseY = ev.Button.Y;
+
+                            if (_cerereTip.ContainsPoint(mouseX, mouseY))
+                            {
+                                _isDragging = true;
+                                _dragOffsetX = mouseX - _cerereTip.X;
+                                _dragOffsetY = mouseY - _cerereTip.Y;
+                            }
+                        }
+                        break;
+
+                    case EventType.Mousebuttonup:
+                        if (ev.Button.Button == 1)
+                        {
+                            _isDragging = false;
+                        }
+                        break;
+
+                    case EventType.Mousemotion:
+                        if (_isDragging)
+                        {
+                            _cerereTip.X = ev.Motion.X - _dragOffsetX;
+                            _cerereTip.Y = ev.Motion.Y - _dragOffsetY;
+                        }
+                        break;
                 }
             }
 
@@ -70,7 +106,6 @@ public unsafe class AMAFGame
         _sdl.SetRenderDrawColor(_renderer, _cerereTip.R, _cerereTip.G, _cerereTip.B, 255);
         
         var rect = new Rectangle<int>(_cerereTip.X, _cerereTip.Y, _cerereTip.Width, _cerereTip.Height);
-        
         _sdl.RenderFillRect(_renderer, ref rect);
 
         _sdl.RenderPresent(_renderer);
