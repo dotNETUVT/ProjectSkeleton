@@ -2,12 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;  
 using Silk.NET.Maths;
 using Silk.NET.SDL;
 
 namespace TheAdventure;
 
-public unsafe class AMAFGame
+public unsafe class AMAFGame : IDisposable
 {
     private enum GameState { Menu, Playing, LevelTransition, GameOver, GameWon }
 
@@ -32,6 +33,7 @@ public unsafe class AMAFGame
     private Stopwatch _levelTimer = new Stopwatch();
     private int _levelTimeLimit = 0;
 
+    // AI-generated
     private static readonly Dictionary<char, string[]> _font = new Dictionary<char, string[]>()
     {
         {'A', new[]{"010","101","111","101","101"}}, {'B', new[]{"110","101","110","101","110"}},
@@ -60,23 +62,12 @@ public unsafe class AMAFGame
 
     private static readonly string[] _logoAnaf = new[]
     {
-        "1111111111111111",
-        "1111111111111111",
-        "1111111000000001",
-        "1111111000000001",
-        "1111111000000001",
-        "1111111000000001",
-        "1111111000000001",
-        "1111111000000001",
-        "1000000111111111",
-        "0100000111111110",
-        "0010000111111100",
-        "0001000111111000",
-        "0000100111110000",
-        "0000010111100000",
-        "0000001111000000",
-        "0000000110000000"
+        "1111111111111111", "1111111111111111", "1111111000000001", "1111111000000001",
+        "1111111000000001", "1111111000000001", "1111111000000001", "1111111000000001",
+        "1000000111111111", "0100000111111110", "0010000111111100", "0001000111111000",
+        "0000100111110000", "0000010111100000", "0000001111000000", "0000000110000000"
     };
+    // end AI-generated
 
     public AMAFGame()
     {
@@ -86,12 +77,9 @@ public unsafe class AMAFGame
 
     private void IncarcaRecord()
     {
-        if (File.Exists(FISIER_RECORD))
+        if (File.Exists(FISIER_RECORD) && int.TryParse(File.ReadAllText(FISIER_RECORD), out int recordSalvat))
         {
-            if (int.TryParse(File.ReadAllText(FISIER_RECORD), out int recordSalvat))
-            {
-                _highScore = recordSalvat;
-            }
+            _highScore = recordSalvat;
         }
     }
 
@@ -116,14 +104,12 @@ public unsafe class AMAFGame
 
             if (isFlyer)
             {
-                var doc = new Document(DocumentType.CerereTip, 360 - (i * 2), 230 - (i * 3), 180, 240, 255, 230, 100);
-                _coada.Add(doc);
+                _coada.Add(new Document(DocumentType.CerereTip, 360 - (i * 2), 230 - (i * 3), 180, 240, 255, 230, 100));
             }
             else
             {
-                bool isGood = rand.Next(0, 2) == 1;
                 var doc = new Document(DocumentType.DosarCuSina, 360 - (i * 2), 230 - (i * 3), 180, 240, 245, 245, 235);
-                doc.AreCerere = isGood;
+                doc.AreCerere = rand.Next(0, 2) == 1;
                 _coada.Add(doc);
             }
         }
@@ -136,7 +122,7 @@ public unsafe class AMAFGame
     {
         InitializeSdl();
         GameLoop();
-        Cleanup();
+        Dispose();
     }
 
     private void InitializeSdl()
@@ -144,13 +130,7 @@ public unsafe class AMAFGame
         if (_sdl.Init(Sdl.InitVideo | Sdl.InitEvents) < 0)
             throw new InvalidOperationException("Failed to initialize SDL.");
 
-        _window = (Window*)_sdl.CreateWindow(
-            "AMAF: Ghiseul de Evaluare", 
-            Sdl.WindowposUndefined, Sdl.WindowposUndefined, 
-            900, 600, 
-            (uint)WindowFlags.Shown
-        );
-
+        _window = (Window*)_sdl.CreateWindow("AMAF: Ghiseul de Evaluare", Sdl.WindowposUndefined, Sdl.WindowposUndefined, 900, 600, (uint)WindowFlags.Shown);
         _renderer = (Renderer*)_sdl.CreateRenderer(_window, -1, (uint)RendererFlags.Accelerated);
     }
 
@@ -200,6 +180,7 @@ public unsafe class AMAFGame
         var ev = new Event();
         while (!_quit)
         {
+           
             if (_gameState == GameState.Playing)
             {
                 if (_levelTimer.Elapsed.TotalSeconds >= _levelTimeLimit)
@@ -207,12 +188,10 @@ public unsafe class AMAFGame
                     _gameState = GameState.GameOver;
                     if (_score > _highScore) { _highScore = _score; SalveazaRecord(_highScore); }
                 }
-                else if (_coada.Count == 0)
+                else if (!_coada.Any()) 
                 {
                     if (_currentLevel < _maxLevel)
-                    {
                         _gameState = GameState.LevelTransition;
-                    }
                     else
                     {
                         _gameState = GameState.GameWon;
@@ -223,106 +202,96 @@ public unsafe class AMAFGame
 
             while (_sdl.PollEvent(ref ev) != 0)
             {
-                if ((EventType)ev.Type == EventType.Quit) _quit = true;
+                var eventType = (EventType)ev.Type;
 
-                if ((EventType)ev.Type == EventType.Mousebuttondown)
+               
+                switch (eventType)
                 {
-                    int mx = ev.Button.X;
-                    int my = ev.Button.Y;
+                    case EventType.Quit:
+                        _quit = true;
+                        break;
 
-                    if (_gameState == GameState.Menu)
-                    {
-                        if (mx >= 350 && mx <= 550 && my >= 300 && my <= 380) { _score = 0; StartLevel(1); }
-                    }
-                    else if (_gameState == GameState.LevelTransition)
-                    {
-                        if (mx >= 250 && mx <= 650 && my >= 400 && my <= 480) { StartLevel(_currentLevel + 1); }
-                    }
-                    else if (_gameState == GameState.GameOver || _gameState == GameState.GameWon)
-                    {
-                        if (mx >= 300 && mx <= 600 && my >= 400 && my <= 480) { _score = 0; StartLevel(1); }
-                    }
-                    else if (_gameState == GameState.Playing)
-                    {
-                        for (int i = _coada.Count - 1; i >= 0; i--)
+                    case EventType.Mousebuttondown:
+                        int mx = ev.Button.X;
+                        int my = ev.Button.Y;
+
+                        switch (_gameState)
                         {
-                            if (_coada[i].ContainsPoint(mx, my))
-                            {
-                                _documentInMana = _coada[i];
-                                _dragOffsetX = mx - _documentInMana.X;
-                                _dragOffsetY = my - _documentInMana.Y;
-                                _coada.RemoveAt(i);
-                                _coada.Add(_documentInMana);
+                            case GameState.Menu when mx is >= 350 and <= 550 && my is >= 300 and <= 380:
+                                _score = 0; StartLevel(1);
                                 break;
-                            }
+                            case GameState.LevelTransition when mx is >= 250 and <= 650 && my is >= 400 and <= 480:
+                                StartLevel(_currentLevel + 1);
+                                break;
+                            case GameState.GameOver or GameState.GameWon when mx is >= 300 and <= 600 && my is >= 400 and <= 480:
+                                _score = 0; StartLevel(1);
+                                break;
+                            case GameState.Playing:
+                               
+                                _documentInMana = _coada.LastOrDefault(d => d.ContainsPoint(mx, my));
+                                if (_documentInMana != null)
+                                {
+                                    _dragOffsetX = mx - _documentInMana.X;
+                                    _dragOffsetY = my - _documentInMana.Y;
+                                    _coada.Remove(_documentInMana);
+                                    _coada.Add(_documentInMana);
+                                }
+                                break;
                         }
-                    }
-                }
+                        break;
 
-                if ((EventType)ev.Type == EventType.Mousebuttonup && _gameState == GameState.Playing)
-                {
-                    if (_documentInMana != null)
-                    {
-                        bool isFlyer = _documentInMana.Type == DocumentType.CerereTip;
-
-                        if (_documentInMana.X > 550)  
+                    case EventType.Mousebuttonup when _gameState is GameState.Playing:
+                        if (_documentInMana != null)
                         {
-                            if (isFlyer) _score -= 10;
-                            else if (_documentInMana.AreCerere) _score += 10; else _score -= 10;
-                            _coada.Remove(_documentInMana);
-                        }
-                        else if (_documentInMana.X < 250) 
-                        {
-                            if (isFlyer) _score -= 10;
-                            else if (!_documentInMana.AreCerere) _score += 10; else _score -= 10;
-                            _coada.Remove(_documentInMana);
-                        }
-                        else if (_documentInMana.Y > 380) 
-                        {
-                            if (isFlyer) _score += 10; else _score -= 10;
-                            _coada.Remove(_documentInMana);
-                        }
-                    }
-                    _documentInMana = null;
-                }
+                            bool isFlyer = _documentInMana.Type == DocumentType.CerereTip;
 
-                if ((EventType)ev.Type == EventType.Mousemotion && _gameState == GameState.Playing)
-                {
-                    if (_documentInMana != null)
-                    {
-                        _documentInMana.X = ev.Motion.X - _dragOffsetX;
-                        _documentInMana.Y = ev.Motion.Y - _dragOffsetY;
-                    }
-                }
-
-                if ((EventType)ev.Type == EventType.Keydown && _gameState == GameState.Playing)
-                {
-                    int scancode = (int)ev.Key.Keysym.Scancode;
-                    if (_documentInMana == null && _coada.Count > 0)
-                    {
-                        
-                        if (scancode == 80 || scancode == 4 || scancode == 79 || scancode == 7 || scancode == 82 || scancode == 26)
-                        {
-                            var doc = _coada[_coada.Count - 1];
-                            bool isFlyer = doc.Type == DocumentType.CerereTip;
-
-                            if (scancode == 82 || scancode == 26) 
+                            if (_documentInMana.X > 550) 
                             {
-                                if (isFlyer) _score += 10; else _score -= 10;
+                                _score += (!isFlyer && _documentInMana.AreCerere) ? 10 : -10;
+                                _coada.Remove(_documentInMana);
                             }
-                            else if (scancode == 79 || scancode == 7) 
+                            else if (_documentInMana.X < 250) 
                             {
-                                if (isFlyer) _score -= 10;
-                                else if (doc.AreCerere) _score += 10; else _score -= 10;
+                                _score += (!isFlyer && !_documentInMana.AreCerere) ? 10 : -10;
+                                _coada.Remove(_documentInMana);
                             }
-                            else 
+                            else if (_documentInMana.Y > 380) 
                             {
-                                if (isFlyer) _score -= 10;
-                                else if (!doc.AreCerere) _score += 10; else _score -= 10;
+                                _score += isFlyer ? 10 : -10;
+                                _coada.Remove(_documentInMana);
                             }
-                            _coada.RemoveAt(_coada.Count - 1);
                         }
-                    }
+                        _documentInMana = null;
+                        break;
+
+                    case EventType.Mousemotion when _gameState is GameState.Playing:
+                        if (_documentInMana != null)
+                        {
+                            _documentInMana.X = ev.Motion.X - _dragOffsetX;
+                            _documentInMana.Y = ev.Motion.Y - _dragOffsetY;
+                        }
+                        break;
+
+                    case EventType.Keydown when _gameState is GameState.Playing:
+                        int scancode = (int)ev.Key.Keysym.Scancode;
+                        if (_documentInMana == null && _coada.Any())
+                        {
+                            if (scancode is 80 or 4 or 79 or 7 or 82 or 26)
+                            {
+                                var doc = _coada.Last();
+                                bool isFlyer = doc.Type == DocumentType.CerereTip;
+
+                                if (scancode is 82 or 26) 
+                                    _score += isFlyer ? 10 : -10;
+                                else if (scancode is 79 or 7) 
+                                    _score += (!isFlyer && doc.AreCerere) ? 10 : -10;
+                                else 
+                                    _score += (!isFlyer && !doc.AreCerere) ? 10 : -10;
+                                
+                                _coada.Remove(doc);
+                            }
+                        }
+                        break;
                 }
             }
             Render();
@@ -336,7 +305,6 @@ public unsafe class AMAFGame
             _sdl.SetRenderDrawColor(_renderer, 240, 240, 240, 255);
             _sdl.RenderClear(_renderer);
 
-            
             DrawEmblem(250, 100, 6, 34, 42, 117); 
             DrawText("AMAF", 380, 120, 12, 34, 42, 117);
 
@@ -393,10 +361,9 @@ public unsafe class AMAFGame
         else if (_gameState == GameState.Playing)
         {
             var wallRect = new Rectangle<int>(0, 0, 900, 200);
-            _sdl.SetRenderDrawColor(_renderer, 240, 240, 240, 255);
+            _sdl.SetRenderDrawColor(_renderer, 240, 240, 240, 255); 
             _sdl.RenderFillRect(_renderer, ref wallRect);
 
-            
             DrawEmblem(360, 50, 4, 34, 42, 117); 
             DrawText("AMAF", 440, 60, 6, 34, 42, 117);
             DrawText("GHISEUL 1", 390, 130, 3, 100, 100, 100); 
@@ -461,7 +428,7 @@ public unsafe class AMAFGame
                     _sdl.RenderFillRect(_renderer, ref promoRect);
                     DrawText("-50%", doc.X + 35, doc.Y + 110, 4, 255, 255, 255);
                 }
-                else
+                else 
                 {
                     DrawText("DECLARATIE 212", doc.X + 15, doc.Y + 15, 2, 50, 50, 50);
 
@@ -491,10 +458,19 @@ public unsafe class AMAFGame
         _sdl.RenderPresent(_renderer);
     }
 
-    private void Cleanup()
+    public void Dispose()
     {
-        _sdl.DestroyRenderer(_renderer);
-        _sdl.DestroyWindow(_window);
+        if (_renderer != null)
+        {
+            _sdl.DestroyRenderer(_renderer);
+            _renderer = null;
+        }
+        if (_window != null)
+        {
+            _sdl.DestroyWindow(_window);
+            _window = null;
+        }
         _sdl.Quit();
+        GC.SuppressFinalize(this);
     }
 }
