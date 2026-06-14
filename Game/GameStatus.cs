@@ -1,3 +1,4 @@
+// AI-generated
 namespace TheAdventure.Game;
 
 public enum GameStatus
@@ -6,3 +7,4 @@ public enum GameStatus
     Won,
     Lost
 }
+// end AI-generated

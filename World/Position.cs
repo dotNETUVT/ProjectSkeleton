@@ -1,3 +1,4 @@
+// AI-generated
 namespace TheAdventure.World;
 
 public readonly record struct Position(int X, int Y)
@@ -14,3 +15,4 @@ public readonly record struct Position(int X, int Y)
         };
     }
 }
+// end AI-generated

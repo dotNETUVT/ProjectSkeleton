@@ -1,4 +1,4 @@
-using TheAdventure.World;
+// AI-generated
 
 namespace TheAdventure.Entities;
 
@@ -16,3 +16,4 @@ public sealed class Enemy
         Position = newPosition;
     }
 }
+// end AI-generated

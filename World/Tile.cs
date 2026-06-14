@@ -1,3 +1,4 @@
+// AI-generated
 namespace TheAdventure.World;
 
 public enum Tile
@@ -6,3 +7,4 @@ public enum Tile
     Wall,
     Exit
 }
+// end AI-generated

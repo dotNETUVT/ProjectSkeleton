@@ -1,3 +1,4 @@
+// AI-generated
 using TheAdventure.World;
 
 namespace TheAdventure.Entities;
@@ -19,3 +20,5 @@ public sealed class Treasure
 
     public int Value { get; }
 }
+
+// end AI-generated

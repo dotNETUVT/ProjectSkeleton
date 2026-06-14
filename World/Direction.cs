@@ -1,3 +1,4 @@
+// AI-generated
 namespace TheAdventure.World;
 
 public enum Direction
@@ -8,3 +9,5 @@ public enum Direction
     Left,
     Right
 }
+
+// end AI-generated

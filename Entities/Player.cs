@@ -1,3 +1,4 @@
+// AI-generated
 using TheAdventure.World;
 
 namespace TheAdventure.Entities;
@@ -28,3 +29,4 @@ public sealed class Player
         Score += points;
     }
 }
+// end AI-generated

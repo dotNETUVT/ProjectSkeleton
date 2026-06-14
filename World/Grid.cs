@@ -1,3 +1,4 @@
+// AI-generated
 namespace TheAdventure.World;
 
 public sealed class Grid<T>
@@ -52,3 +53,4 @@ public sealed class Grid<T>
         }
     }
 }
+// end AI-generated
