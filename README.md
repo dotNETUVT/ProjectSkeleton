@@ -7,7 +7,10 @@ out of lives. Asteroids come from all directions and get faster as
 you collect more oxygen.
 
 ## Build & Run
+
+```
 dotnet run
+```
 
 ## Controls
 

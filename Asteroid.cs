@@ -21,8 +21,8 @@ public class Asteroid : IGameObject
         _speed = speed;
         _size = size;
         _moveType = moveType;
-        _dirX = new Random().Next(-3, 3);
-        _dirY = new Random().Next(-3, 3);
+        _dirX = Random.Shared.Next(-3, 3);
+        _dirY = Random.Shared.Next(-3, 3);
         if (_dirX == 0) _dirX = 1;
         if (_dirY == 0) _dirY = 1;
     }

@@ -86,7 +86,11 @@ public class GameEngine
         for (int i = _asteroids.Count - 1; i >= 0; i--)
         {
             _asteroids[i].UpdateTowards(_player.X, _player.Y);
-
+            if (!_asteroids[i].IsAlive)
+            {
+                _asteroids.RemoveAt(i);
+                continue;
+            }
             if (_asteroids[i].CollidesWith(_player))
             {
                 _player.HP--;
