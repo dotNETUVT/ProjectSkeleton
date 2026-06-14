@@ -1,0 +1,37 @@
+{
+  "rowCount": 1,
+  "columnCount": 2,
+  "frameWidth": 512,
+  "frameHeight": 512,
+  "frameCenter": {
+    "offsetX": 256,
+    "offsetY": 256
+  },
+  "fileName": "Chest.png",
+  "animations": {
+    "Closed": {
+      "startFrame": {
+        "row": 0,
+        "col": 0
+      },
+      "endFrame": {
+        "row": 0,
+        "col": 0
+      },
+      "durationMs": 1000,
+      "loop": true
+    },
+    "Open": {
+      "startFrame": {
+        "row": 0,
+        "col": 1
+      },
+      "endFrame": {
+        "row": 0,
+        "col": 1
+      },
+      "durationMs": 1000,
+      "loop": true
+    }
+  }
+}

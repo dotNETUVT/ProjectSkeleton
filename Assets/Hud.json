@@ -1,0 +1,12 @@
+{
+  "rowCount": 1,
+  "columnCount": 13,
+  "frameWidth": 152,
+  "frameHeight": 263,
+  "frameCenter": {
+    "offsetX": 76,
+    "offsetY": 131
+  },
+  "fileName": "hud2.png",
+  "animations": {}
+}

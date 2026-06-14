@@ -1,0 +1,19 @@
+{
+  "rowCount": 1,
+  "columnCount": 2,
+  "frameWidth": 384,
+  "frameHeight": 512,
+  "frameCenter": {
+    "offsetX": 192,
+    "offsetY": 256
+  },
+  "fileName": "Shark_port_trans.png",
+  "animations": {
+    "Swim": {
+      "startFrame": { "row": 0, "col": 0 },
+      "endFrame": { "row": 0, "col": 1 },
+      "durationMs": 500,
+      "loop": true
+    }
+  }
+}

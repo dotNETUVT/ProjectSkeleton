@@ -1,0 +1,73 @@
+{
+  "rowCount": 3,
+  "columnCount": 3,
+  "frameWidth": 512,
+  "frameHeight": 512,
+  "frameCenter": {
+    "offsetX": 256,
+    "offsetY": 256
+  },
+  "fileName": "Mermaid_trans2.png",
+  "animations": {
+    "MoveDown": {
+      "startFrame": {
+        "row": 0,
+        "col": 0
+      },
+      "endFrame": {
+        "row": 0,
+        "col": 2
+      },
+      "durationMs": 600,
+      "loop": true
+    },
+    "DownToLeft": {
+      "startFrame": {
+        "row": 1,
+        "col": 0
+      },
+      "endFrame": {
+        "row": 1,
+        "col": 1
+      },
+      "durationMs": 300,
+      "loop": false
+    },
+    "MoveLeft": {
+      "startFrame": {
+        "row": 1,
+        "col": 2
+      },
+      "endFrame": {
+        "row": 1,
+        "col": 2
+      },
+      "durationMs": 500,
+      "loop": true
+    },
+    "DownToRight": {
+      "startFrame": {
+        "row": 2,
+        "col": 0
+      },
+      "endFrame": {
+        "row": 2,
+        "col": 1
+      },
+      "durationMs": 300,
+      "loop": false
+    },
+    "MoveRight": {
+      "startFrame": {
+        "row": 2,
+        "col": 2
+      },
+      "endFrame": {
+        "row": 2,
+        "col": 2
+      },
+      "durationMs": 500,
+      "loop": true
+    }
+  }
+}

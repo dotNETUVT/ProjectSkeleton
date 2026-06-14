@@ -1,0 +1,37 @@
+{
+  "rowCount": 1,
+  "columnCount": 3,
+  "frameWidth": 768,
+  "frameHeight": 512,
+  "frameCenter": {
+    "offsetX": 384,
+    "offsetY": 256
+  },
+  "fileName": "Octopus_port_trans.png",
+  "animations": {
+    "Normal": {
+      "startFrame": {
+        "row": 0,
+        "col": 0
+      },
+      "endFrame": {
+        "row": 0,
+        "col": 1
+      },
+      "durationMs": 600,
+      "loop": true
+    },
+    "Extended": {
+      "startFrame": {
+        "row": 0,
+        "col": 2
+      },
+      "endFrame": {
+        "row": 0,
+        "col": 2
+      },
+      "durationMs": 800,
+      "loop": true
+    }
+  }
+}
