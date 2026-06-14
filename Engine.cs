@@ -83,6 +83,7 @@ public sealed class Engine : IDisposable
         }
     }
 
+    // AI-generated
     public void RenderFrame()
     {
         _renderer.Clear(40, 40, 40);
@@ -104,6 +105,7 @@ public sealed class Engine : IDisposable
 
         _renderer.Present();
     }
+    // end AI-generated
 
     private static Board MakeBoard(Difficulty d)
     {
@@ -111,6 +113,7 @@ public sealed class Engine : IDisposable
         return new Board(rows, cols, mines);
     }
 
+    //  AI-generated
     private void HandleLeftClick(object? sender, (int X, int Y) coords)
     {
         switch (_phase)
@@ -254,6 +257,7 @@ public sealed class Engine : IDisposable
             ShowMenu();
         }
     }
+    // end AI-generated
 
     private void Win()
     {
@@ -276,6 +280,7 @@ public sealed class Engine : IDisposable
         _board.RevealAllMines();
     }
 
+    // AI-generated
     private (int row, int col)? ScreenToCell(int px, int py)
     {
         var boardX = BoardOriginX();
@@ -624,6 +629,7 @@ public sealed class Engine : IDisposable
             255
         );
     }
+    // end AI-generated
 
     public void Dispose()
     {

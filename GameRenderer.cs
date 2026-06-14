@@ -38,6 +38,7 @@ public sealed unsafe class GameRenderer : IDisposable
 
     public void Present() => _sdl.RenderPresent(_renderer);
 
+    // AI-generated
     public void FillRect(int x, int y, int w, int h, byte r, byte g, byte b, byte a = 255)
     {
         _sdl.SetRenderDrawColor(_renderer, r, g, b, a);
@@ -160,6 +161,7 @@ public sealed unsafe class GameRenderer : IDisposable
             cx += 6 * scale;
         }
     }
+    // end AI-generated
 
     public static int TextWidth(string text, int scale) => text.Length * 6 * scale;
 
