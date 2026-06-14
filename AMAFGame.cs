@@ -1,9 +1,10 @@
 using System;
 using Silk.NET.SDL;
+using Silk.NET.Maths;
 
 namespace TheAdventure;
 
-public unsafe class AmafGame
+public unsafe class AMAFGame
 {
     private Sdl _sdl;
     private Window* _window;
@@ -12,7 +13,7 @@ public unsafe class AmafGame
 
     private Document _cerereTip;
 
-    public AmafGame()
+    public AMAFGame()
     {
         _sdl = new Sdl(new SdlContext());
         _cerereTip = new Document(300, 250, 200, 300, 255, 255, 255);
@@ -31,7 +32,7 @@ public unsafe class AmafGame
             throw new InvalidOperationException("Failed to initialize SDL.");
 
         _window = (Window*)_sdl.CreateWindow(
-            "AMAF: Simulator de Birocratie",
+            "AMAF: Simulator",
             Sdl.WindowposUndefined, Sdl.WindowposUndefined,
             800, 800,
             (uint)WindowFlags.Shown
@@ -68,13 +69,7 @@ public unsafe class AmafGame
 
         _sdl.SetRenderDrawColor(_renderer, _cerereTip.R, _cerereTip.G, _cerereTip.B, 255);
         
-        var rect = new Rect
-        {
-            X = _cerereTip.X,
-            Y = _cerereTip.Y,
-            W = _cerereTip.Width,
-            H = _cerereTip.Height
-        };
+        var rect = new Rectangle<int>(_cerereTip.X, _cerereTip.Y, _cerereTip.Width, _cerereTip.Height);
         
         _sdl.RenderFillRect(_renderer, ref rect);
 
