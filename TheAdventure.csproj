@@ -6,6 +6,10 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <LangVersion>latest</LangVersion>
+        <RootNamespace>TheAdventure</RootNamespace>
+        <AssemblyName>FlappyBird</AssemblyName>
     </PropertyGroup>
 
     <ItemGroup>
