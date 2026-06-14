@@ -1,6 +1,7 @@
 // AI-generated
 
 namespace TheAdventure.Entities;
+using TheAdventure.World;
 
 public sealed class Enemy
 {

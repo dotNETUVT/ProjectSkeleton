@@ -2,12 +2,13 @@
 using TheAdventure.Game;
 using TheAdventure.Rendering;
 using TheAdventure.World;
+using TheAdventure.Persistence;
 
 namespace TheAdventure;
 
 public static class Program
 {
-    public static void Main()
+    public static async Task Main()
     {
         var sdl = new Sdl(new SdlContext());
 
@@ -75,6 +76,10 @@ public static class Program
 
         var game = GameState.CreateDefault();
         var gameRenderer = new SdlGameRenderer();
+        var caleScorMaxim = Path.Combine(Environment.CurrentDirectory, "highscore.json");
+        var highScoreService = new HighScoreService(caleScorMaxim);
+        var highScore = await highScoreService.LoadHighScoreAsync();
+        var highScoreSaved = false;
         var ev = new Event();
         var quit = false;
         var pendingDirection = Direction.None;
@@ -103,6 +108,7 @@ public static class Program
                     {
                         game = GameState.CreateDefault();
                         pendingDirection = Direction.None;
+                        highScoreSaved = false;
                         continue;
                     }
 
@@ -114,11 +120,20 @@ public static class Program
             {
                 game.Update(pendingDirection);
                 pendingDirection = Direction.None;
+
+                if (!highScoreSaved &&
+                    game.Status is GameStatus.Won or GameStatus.Lost &&
+                    game.Player.Score > highScore)
+                {
+                    await highScoreService.SaveHighScoreAsync(game.Player.Score);
+                    highScore = game.Player.Score;
+                    highScoreSaved = true;
+                }
             }
 
             unsafe
             {
-                sdl.SetWindowTitle((Window*)window, BuildWindowTitle(game));
+                sdl.SetWindowTitle((Window*)window, BuildWindowTitle(game, highScore));
                 gameRenderer.Render(sdl, (Renderer*)renderer, game);
             }
         }
@@ -144,7 +159,7 @@ public static class Program
         };
     }
 
-    private static string BuildWindowTitle(GameState game)
+    private static string BuildWindowTitle(GameState game, int highScore)
     {
         var statusText = game.Status switch
         {
@@ -154,6 +169,6 @@ public static class Program
             _ => "Unknown"
         };
 
-        return $"Treasure Escape | Score: {game.Player.Score} | Treasures: {game.CollectedTreasures}/{game.RequiredTreasures} | {statusText}";
+        return $"Treasure Escape | Score: {game.Player.Score} | Treasures: {game.CollectedTreasures}/{game.RequiredTreasures} | High Score: {highScore} | {statusText}";
     }
 }
