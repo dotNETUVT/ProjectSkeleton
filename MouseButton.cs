@@ -1,4 +1,4 @@
-namespace TheAdventure;
+namespace Blackjack;
 
 public enum MouseButton : byte
 {
@@ -13,3 +13,4 @@ public enum MouseButton : byte
     Button9,
     Count,
 }
+

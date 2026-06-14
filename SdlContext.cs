@@ -3,7 +3,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using Silk.NET.Core.Contexts;
 
-namespace TheAdventure;
+namespace Blackjack;
 
 public class SdlContext : INativeContext
 {
@@ -63,7 +63,7 @@ public class SdlContext : INativeContext
         return NativeLibrary.GetExport(_nativeLibrary, proc);
     }
 
-    public bool TryGetProcAddress(string proc, [UnscopedRef] out IntPtr addr, int? slot = null)
+    public bool TryGetProcAddress(string proc, out IntPtr addr, int? slot = null)
     {
         try
         {
@@ -93,4 +93,5 @@ public class SdlContext : INativeContext
         ReleaseUnmanagedResources();
     }
 }
+
 

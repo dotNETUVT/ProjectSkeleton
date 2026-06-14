@@ -1,4 +1,4 @@
-namespace TheAdventure;
+namespace Blackjack;
 
 public enum KeyCode : UInt16
 {
@@ -251,3 +251,4 @@ public enum KeyCode : UInt16
 
     Count = 512,
 };
+
