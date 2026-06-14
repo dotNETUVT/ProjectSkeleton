@@ -1,4 +1,4 @@
-using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using Silk.NET.Core.Contexts;
@@ -93,4 +93,3 @@ public class SdlContext : INativeContext
         ReleaseUnmanagedResources();
     }
 }
-

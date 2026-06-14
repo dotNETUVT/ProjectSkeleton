@@ -1,236 +1,125 @@
-﻿using System.Diagnostics;
-using Silk.NET.SDL;
+﻿using Silk.NET.SDL;
+using TheAdventure.Game;
+using TheAdventure;
 
-namespace TheAdventure;
-
-public static class Program
+unsafe
 {
-    public static void Main()
-    {
-        var sdl = new Sdl(new SdlContext());
+    var ctx = new TheAdventure.SdlContext();
+    var sdl = new Sdl(ctx);
 
-        UInt64 framesRenderedCounter = 0;
-        var timer = new Stopwatch();
+    sdl.Init(Sdl.InitVideo);
 
-        ReadOnlySpan<byte> keyboardState;
-        unsafe
-        {
-            keyboardState = new(sdl.GetKeyboardState(null), (int)KeyCode.Count);
-        }
+    var window = (Window*)sdl.CreateWindow(
+        "Coin Collector",
+        Sdl.WindowposCentered,
+        Sdl.WindowposCentered,
+        800,
+        600,
+        (uint)WindowFlags.Shown
+    );
 
-        Span<byte> mouseButtonStates = stackalloc byte[(int)MouseButton.Count];
+    var renderer = (Renderer*)sdl.CreateRenderer(
+        window,
+        -1,
+        (uint)RendererFlags.Accelerated
+    );
 
-        var ev = new Event();
 
-        var sdlInitResult = sdl.Init(Sdl.InitVideo | Sdl.InitAudio | Sdl.InitEvents | Sdl.InitTimer | Sdl.InitGamecontroller |
-                                     Sdl.InitJoystick);
-        if (sdlInitResult < 0)
-        {
-            throw new InvalidOperationException("Failed to initialize SDL.");
-        }
+    
 
-        IntPtr window;
-        unsafe
-        {
-            window = (IntPtr)sdl.CreateWindow(
-                "The Adventure", Sdl.WindowposUndefined, Sdl.WindowposUndefined, 800, 800,
-                (uint)WindowFlags.Resizable | (uint)WindowFlags.AllowHighdpi
-            );
+    /// Variabila pentru numarul total de monede 
+    /// Variabila pentru limita de timp 
+    int totalCoins;
+    int timeLimit;
+    /// Aici desenam meniul cu Console.WriteLine 
+    Console.WriteLine("=== COIN COLLECTOR ===");
+    Console.WriteLine();
+    Console.WriteLine("1. Easy"); // Usor 
+    Console.WriteLine("2. Medium"); // Mediu 
+    Console.WriteLine("3. Hard"); // Greu 
+    Console.WriteLine("4. Custom"); // Varianta 4 poentru alegerea dificultatii (adica alege jucatorul totalCoins si timeLimit )
+    Console.WriteLine();
 
-            if (window == IntPtr.Zero)
-            {
-                var ex = sdl.GetErrorAsException();
-                if (ex != null)
-                {
-                    throw ex;
-                }
+    Console.Write("Choose difficulty: ");
 
-                throw new Exception("Failed to create window.");
-            }
-        }
 
-        IntPtr renderer;
-        unsafe
-        {
-            renderer = (IntPtr)sdl.CreateRenderer((Window*)window, -1, (uint)RendererFlags.Accelerated);
-            sdl.RenderSetVSync((Renderer*)renderer, 1);
-        }
 
-        if (renderer == IntPtr.Zero)
-        {
-            var ex = sdl.GetErrorAsException();
-            if (ex != null)
-            {
-                throw ex;
-            }
 
-            throw new Exception("Failed to create renderer.");
-        }
+    /// Citim de la tastatura alegerea jucatorului 
+    string? choice = Console.ReadLine();
 
-        var startX = 100;
-        var startY = 100;
-        var endX = 200;
-        var endY = 200;
+    // Folosim switch pentru a verifica inputul 
+    switch (choice)
+    {    /// Setam numarul de monede si TimpLimita pentru fiecare caz 
+        case "1":
+            totalCoins = 5;
+            timeLimit = 60;
+            break;
+        /// Setam numarul de monede si TimpLimita pentru fiecare caz 
+        case "2":
+            totalCoins = 10;
+            timeLimit = 45;
+            break;
+        /// Setam numarul de monede si TimpLimita pentru fiecare caz 
+        case "3":
+            totalCoins = 20;
+            timeLimit = 30;
+            break;
+        /// Setam numarul de monede si TimpLimita pentru fiecare caz 
+        case "4":
+            Console.Write("Number of coins: "); // Cerem introducerera Numarului de monede 
+            totalCoins = int.Parse(Console.ReadLine()!); // variabila totalCoins ia valoea introdusa 
 
-        bool quit = false;
-        while (!quit)
-        {
-            while (sdl.PollEvent(ref ev) != 0)
-            {
-                if (ev.Type == (uint)EventType.Quit)
-                {
-                    quit = true;
-                    break;
-                }
+            Console.Write("Time limit (seconds): "); // Cerem introducerera limitei de timp in secunde 
+            timeLimit = int.Parse(Console.ReadLine()!); // variabila timeLimit ia valoea introdusa 
+            break;
 
-                switch (ev.Type)
-                {
-                    case (uint)EventType.Windowevent:
-                    {
-                        switch (ev.Window.Event)
-                        {
-                            case (byte)WindowEventID.Shown:
-                            case (byte)WindowEventID.Exposed:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.Hidden:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.Moved:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.SizeChanged:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.Minimized:
-                            case (byte)WindowEventID.Maximized:
-                            case (byte)WindowEventID.Restored:
-                                break;
-                            case (byte)WindowEventID.Enter:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.Leave:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.FocusGained:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.FocusLost:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.Close:
-                            {
-                                break;
-                            }
-                            case (byte)WindowEventID.TakeFocus:
-                            {
-                                unsafe
-                                {
-                                    sdl.SetWindowInputFocus(sdl.GetWindowFromID(ev.Window.WindowID));
-                                }
+        default: /// Daca se introduce ceva gresit il pune direct pe modul usor  
+            Console.WriteLine("Invalid option. Starting Easy.");
 
-                                break;
-                            }
-                        }
-
-                        break;
-                    }
-
-                    case (uint)EventType.Fingermotion:
-                    {
-                        break;
-                    }
-
-                    case (uint)EventType.Mousemotion:
-                    {
-                        if (keyboardState[(byte)KeyCode.LShift] > 0)
-                        {
-                            endX = ev.Motion.X;
-                            endY = ev.Motion.Y;
-                        }
-                        else
-                        {
-                            startX = ev.Motion.X;
-                            startY = ev.Motion.Y;
-                        }
-
-                        break;
-                    }
-
-                    case (uint)EventType.Fingerdown:
-                    {
-                        mouseButtonStates[(byte)MouseButton.Primary] = 1;
-                        break;
-                    }
-                    case (uint)EventType.Mousebuttondown:
-                    {
-                        mouseButtonStates[ev.Button.Button] = 1;
-                        break;
-                    }
-
-                    case (uint)EventType.Fingerup:
-                    {
-                        mouseButtonStates[(byte)MouseButton.Primary] = 0;
-                        break;
-                    }
-
-                    case (uint)EventType.Mousebuttonup:
-                    {
-                        mouseButtonStates[ev.Button.Button] = 0;
-                        break;
-                    }
-
-                    case (uint)EventType.Mousewheel:
-                    {
-                        break;
-                    }
-
-                    case (uint)EventType.Keyup:
-                    {
-                        break;
-                    }
-
-                    case (uint)EventType.Keydown:
-                    {
-                        Console.WriteLine($"Key down: {(KeyCode)ev.Key.Keysym.Scancode}");
-                        break;
-                    }
-                }
-            }
-
-            var elapsed = timer.Elapsed;
-            timer.Restart();
-
-            // game.render(renderer, RenderEvent{ elapsed, framesRenderedCounter++ });
-            unsafe
-            {
-                var r = (Renderer *)renderer;
-
-                sdl.SetRenderDrawColor(r, 255, 255, 255, 255);
-                sdl.RenderClear(r);
-
-                sdl.SetRenderDrawColor(r, 255, 0, 0, 255);
-                sdl.RenderDrawLine(r, startX, startY, endX, endY);
-
-                sdl.RenderPresent(r);
-            }
-
-            ++framesRenderedCounter;
-        }
-
-        unsafe
-        {
-            sdl.DestroyWindow((Window*)window);
-        }
-
-        sdl.Quit();
+            totalCoins = 5; // din nou variabilele iau valori
+            timeLimit = 60; // la fel si aici
+            break;
     }
+
+
+    var game = new Game(totalCoins, timeLimit); // Incepem un nou joc cu Variabilele (totalCouns si timeLimit )
+
+    Event ev = default;
+    bool running = true;
+
+    while (running) // ca titmp ruleaza 
+    {
+        while (sdl.PollEvent(ref ev) != 0) // ia toate evenimentele 
+        {
+            if (ev.Type == (uint)EventType.Quit)
+                running = false;
+
+            if (game.IsFinished()) // Daca jocul s-a terminat
+            {
+                if (ev.Type == (uint)EventType.Keydown)
+                {
+                    if ((int)ev.Key.Keysym.Scancode == 21) // daca apesi tasta R incepi alt joc 
+                     {
+                        game = new Game(totalCoins, timeLimit); // aici incepi alt joc 
+                    }
+                }
+            }
+            else// else pentru daca jocul s-a terminat... adica daca jocul continua 
+            {
+                game.HandleInput(ev); // continua jocul 
+            }
+        }
+
+        
+        sdl.SetWindowTitle( window, game.GetWindowTitle()); // actualizam in timp real bara de sus 
+
+        game.Render(sdl, renderer);
+    }
+
+    sdl.DestroyRenderer(renderer); // Distruge renderul
+    sdl.DestroyWindow(window); // Inchide fereasta ca nu mai avem treaba cu ea 
+    sdl.Quit(); // opreste sdl
+
+    ctx.Dispose();
 }
