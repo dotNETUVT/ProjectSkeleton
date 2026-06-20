@@ -2,14 +2,10 @@ namespace TheAdventure;
 
 public enum MouseButton : byte
 {
-    Primary = 1,
-    Middle,
-    Secondary,
-    Button4,
-    Button5,
-    Button6,
-    Button7,
-    Button8,
-    Button9,
-    Count,
+    Primary   = 1,
+    Middle    = 2,
+    Secondary = 3,
+    X1        = 4,
+    X2        = 5,
+    Count     = 6,
 }

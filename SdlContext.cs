@@ -12,22 +12,23 @@ public class SdlContext : INativeContext
     public SdlContext()
     {
         string runtimesPath = Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!, "runtimes");
-
         string libraryName;
         string platform;
+
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
         {
             libraryName = "libSDL2-2.0.so";
-            platform = "linux";
+            platform    = "linux";
         }
         else if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
         {
             libraryName = "SDL2.dll";
-            platform = "win";
+            platform    = "win";
         }
         else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
         {
-            _nativeLibrary = NativeLibrary.Load(Path.Combine(runtimesPath, "osx", "native", "libSDL2-2.0.dylib"));
+            _nativeLibrary = NativeLibrary.Load(
+                Path.Combine(runtimesPath, "osx", "native", "libSDL2-2.0.dylib"));
             return;
         }
         else
@@ -37,20 +38,21 @@ public class SdlContext : INativeContext
 
         if (RuntimeInformation.OSArchitecture == Architecture.X64)
         {
-            _nativeLibrary = NativeLibrary.Load(Path.Combine(runtimesPath, platform + "-x64", "native", libraryName));
+            _nativeLibrary = NativeLibrary.Load(
+                Path.Combine(runtimesPath, platform + "-x64", "native", libraryName));
         }
         else if (RuntimeInformation.OSArchitecture == Architecture.X86)
         {
-            _nativeLibrary = NativeLibrary.Load(Path.Combine(runtimesPath, platform + "-x86", "native", libraryName));
+            _nativeLibrary = NativeLibrary.Load(
+                Path.Combine(runtimesPath, platform + "-x86", "native", libraryName));
         }
         else if (RuntimeInformation.OSArchitecture == Architecture.Arm64)
         {
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-            {
                 throw new PlatformNotSupportedException("ARM64 is not supported on Linux.");
-            }
 
-            _nativeLibrary = NativeLibrary.Load(Path.Combine(runtimesPath, platform + "-arm", "native", libraryName));
+            _nativeLibrary = NativeLibrary.Load(
+                Path.Combine(runtimesPath, platform + "-arm64", "native", libraryName));
         }
         else
         {
@@ -58,10 +60,8 @@ public class SdlContext : INativeContext
         }
     }
 
-    public IntPtr GetProcAddress(string proc, int? slot = null)
-    {
-        return NativeLibrary.GetExport(_nativeLibrary, proc);
-    }
+    public IntPtr GetProcAddress(string proc, int? slot = null) =>
+        NativeLibrary.GetExport(_nativeLibrary, proc);
 
     public bool TryGetProcAddress(string proc, [UnscopedRef] out IntPtr addr, int? slot = null)
     {
@@ -73,14 +73,10 @@ public class SdlContext : INativeContext
         {
             addr = IntPtr.Zero;
         }
-
         return addr != IntPtr.Zero;
     }
 
-    private void ReleaseUnmanagedResources()
-    {
-        NativeLibrary.Free(_nativeLibrary);
-    }
+    private void ReleaseUnmanagedResources() => NativeLibrary.Free(_nativeLibrary);
 
     public void Dispose()
     {
@@ -88,9 +84,5 @@ public class SdlContext : INativeContext
         GC.SuppressFinalize(this);
     }
 
-    ~SdlContext()
-    {
-        ReleaseUnmanagedResources();
-    }
+    ~SdlContext() => ReleaseUnmanagedResources();
 }
-
