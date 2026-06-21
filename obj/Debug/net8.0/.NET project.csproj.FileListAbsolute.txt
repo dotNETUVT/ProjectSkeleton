@@ -1,0 +1,14 @@
+C:\Users\zberc\Downloads\.NET project\obj\Debug\net8.0\.NET project.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\zberc\Downloads\.NET project\obj\Debug\net8.0\.NET project.AssemblyInfoInputs.cache
+C:\Users\zberc\Downloads\.NET project\obj\Debug\net8.0\.NET project.AssemblyInfo.cs
+C:\Users\zberc\Downloads\.NET project\obj\Debug\net8.0\.NET project.csproj.CoreCompileInputs.cache
+C:\Users\zberc\Downloads\.NET project\bin\Debug\net8.0\.NET project.exe
+C:\Users\zberc\Downloads\.NET project\bin\Debug\net8.0\.NET project.deps.json
+C:\Users\zberc\Downloads\.NET project\bin\Debug\net8.0\.NET project.runtimeconfig.json
+C:\Users\zberc\Downloads\.NET project\bin\Debug\net8.0\.NET project.dll
+C:\Users\zberc\Downloads\.NET project\bin\Debug\net8.0\.NET project.pdb
+C:\Users\zberc\Downloads\.NET project\obj\Debug\net8.0\.NET project.dll
+C:\Users\zberc\Downloads\.NET project\obj\Debug\net8.0\refint\.NET project.dll
+C:\Users\zberc\Downloads\.NET project\obj\Debug\net8.0\.NET project.pdb
+C:\Users\zberc\Downloads\.NET project\obj\Debug\net8.0\.NET project.genruntimeconfig.cache
+C:\Users\zberc\Downloads\.NET project\obj\Debug\net8.0\ref\.NET project.dll
